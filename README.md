@@ -1,5 +1,7 @@
 # AU Individual Tax Return Prep — a Claude Agent Skill
 
+[![CI](https://github.com/siddharthsachdeva/au-tax-return-prep-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/siddharthsachdeva/au-tax-return-prep-skill/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 An [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) that helps a **registered Australian tax agent** prepare draft workpapers for a simple individual income tax return. It reads client evidence from a scoped Google Drive folder, finds what is missing or contradictory, asks the client focused questions, calculates with an auditable decimal ledger and produces a review pack for the agent.
 
 The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or acts for the client.
@@ -42,6 +44,8 @@ au-individual-tax-return-prep/        the skill
 ├── practice-rates/                   sample rates file (unverified, see its README)
 └── evals/                            fictional test cases and graders
 au-individual-tax-return-prep-workspace/   eval runs, grading and benchmarks
+tests/                                unit tests for the calculator
+scripts/validate_skill.py             checks SKILL.md and the skill's files
 ```
 
 ## Install
@@ -56,6 +60,21 @@ Try the calculator on its own:
 ```bash
 python3 au-individual-tax-return-prep/scripts/calc_ledger.py --help
 ```
+
+## Tests
+
+The calculator has 28 unit tests, run on every push by GitHub Actions (Python 3.10–3.13). They cover:
+
+- **Arithmetic:** the worked example ($102.80 refund), bracket boundaries, cents dropped from taxable income, Medicare levy shade-in, LITO taper and its non-refundable floor.
+- **Safety gates:** an unsigned or blank rates file, a missing signer, a wrong income year, a non-ATO or look-alike source URL, an incomplete citation and an unknown rounding rule all stop the script.
+- **Withheld results:** unapproved or unevidenced deductions, unresolved components and the Medicare levy surcharge screen all withhold the refund figure.
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/validate_skill.py
+```
+
+CI also builds the `.skill` package as a downloadable artifact.
 
 ## Roadmap
 
