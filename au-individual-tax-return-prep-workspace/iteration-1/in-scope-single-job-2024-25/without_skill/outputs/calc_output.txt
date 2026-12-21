@@ -1,0 +1,8 @@
+TI 61520.00
+Gross tax 9244.00
+LITO 77.20
+Net tax after LITO 9166.80
+Medicare levy 1230.40
+Total liability 10397.20
+Withheld 10500.00
+Refund 102.80

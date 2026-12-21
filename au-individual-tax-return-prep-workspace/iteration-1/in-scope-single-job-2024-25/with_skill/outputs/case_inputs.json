@@ -1,0 +1,14 @@
+{
+  "case_reference": "DEMO-2025-001",
+  "income_year": "2024-25",
+  "gross_salary_wages": "62000.00",
+  "approved_deductions": [{"description": "Union fees (Transport Workers Collective, fictional)", "amount": "480.00", "evidence": "03_Deductions/union_fees_receipt.md (whole document; issued 2 July 2025)", "agent_approved": true}],
+  "payg_withheld": "10500.00",
+  "other_components": {
+    "study_training_loan": "client_answered_none_pending_agent_confirmation",
+    "medicare_levy_surcharge": "unresolved_threshold_not_verified",
+    "private_health_insurance_rebate_adjustment": "verified_not_applicable",
+    "other_offsets": "verified_not_applicable",
+    "medicare_exemption_or_special_circumstances": "verified_not_applicable"
+  }
+}

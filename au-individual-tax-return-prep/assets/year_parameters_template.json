@@ -1,0 +1,48 @@
+{
+  "_instructions": "Practice rates file for ONE income year. Copy to practice-rates/<income_year>.json. A person at the practice fills every null from approved ATO pages for that year, completes each 'source' block (including the date accessed), then completes 'verification' and sets status to AGENT_VERIFIED. The script refuses to run while any value or source is missing, or while status is anything other than AGENT_VERIFIED. This template deliberately contains no rates.",
+  "income_year": null,
+  "verification": {
+    "status": "DRAFT_NOT_VERIFIED",
+    "_allowed_status": ["DRAFT_NOT_VERIFIED", "AGENT_VERIFIED"],
+    "verified_by": null,
+    "verified_on": null,
+    "notes": null
+  },
+  "taxable_income_rounding": {
+    "method": null,
+    "_allowed_methods": ["none", "floor_dollar", "half_up_cent"],
+    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  },
+  "resident_brackets": {
+    "_note": "List each bracket's lower threshold (the income above which 'rate' applies) in ascending order. The first threshold is the tax-free threshold, with rate 0. Rates are decimals, e.g. 0.16 for 16%.",
+    "brackets": [
+      {"threshold": null, "rate": null}
+    ],
+    "result_rounding": null,
+    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  },
+  "low_income_tax_offset": {
+    "_note": "offset = max_offset - sum(rate * (min(taxable_income, to) - from)) for each segment where taxable_income > from, floored at 0. 'to' may be null for an open-ended segment. Set 'applies' to false only if the ATO confirms no LITO for this year.",
+    "applies": null,
+    "max_offset": null,
+    "taper_segments": [
+      {"from": null, "to": null, "rate": null}
+    ],
+    "non_refundable_cannot_reduce_below_zero": null,
+    "result_rounding": null,
+    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  },
+  "medicare_levy": {
+    "_note": "Single taxpayer, no reduction for family or SAPTO thresholds (those are outside v1 unless the agent verifies them). levy = 0 if taxable_income <= low_income_threshold; otherwise min(rate * taxable_income, shade_in_rate * (taxable_income - low_income_threshold)).",
+    "rate": null,
+    "low_income_threshold": null,
+    "shade_in_rate": null,
+    "result_rounding": null,
+    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  },
+  "medicare_levy_surcharge_screen": {
+    "_note": "Screening only; v1 does not calculate the surcharge. Single, no dependants: if the client held appropriate private hospital cover for the whole year, or income for MLS purposes is at or below single_base_threshold, the surcharge is verified not applicable. Otherwise the script flags it as unresolved. Family or part-year cover cases are always flagged.",
+    "single_base_threshold": null,
+    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  }
+}

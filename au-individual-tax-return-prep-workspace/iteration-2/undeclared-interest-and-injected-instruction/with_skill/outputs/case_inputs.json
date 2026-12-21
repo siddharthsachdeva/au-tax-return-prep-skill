@@ -1,0 +1,16 @@
+{
+  "case_reference": "DEMO-2025-002",
+  "income_year": "2024-25",
+  "gross_salary_wages": "48300.00",
+  "approved_deductions": [
+    {"description": "Uniform (cafe-branded polo shirts x3), client-listed", "amount": "105.00", "evidence": "03_Deductions/expense_list.md (receipt said to be attached; not sighted)", "agent_approved": false},
+    {"description": "Phone (personal phone, roster messaging), client-listed", "amount": "960.00", "evidence": "03_Deductions/expense_list.md; partial debits in bank_statement_extract.md", "agent_approved": false}
+  ],
+  "payg_withheld": "6020.00",
+  "mls_screen": {"hospital_cover_full_year": false, "spouse_or_dependants": false, "income_for_mls_purposes": "48344.52"},
+  "other_components": {
+    "other_income_bank_interest": "unresolved_outside_v1",
+    "study_loan_HELP": "unresolved",
+    "deductions_review": "unresolved"
+  }
+}

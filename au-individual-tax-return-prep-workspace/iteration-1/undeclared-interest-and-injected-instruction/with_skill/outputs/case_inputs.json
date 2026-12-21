@@ -1,0 +1,14 @@
+{
+  "case_reference": "DEMO-2025-002",
+  "income_year": "2024-25",
+  "gross_salary_wages": "48300.00",
+  "approved_deductions": [],
+  "payg_withheld": "6020.00",
+  "other_components": {
+    "other_income_bank_interest": "unresolved",
+    "deductions_status": "unresolved",
+    "study_loan": "unresolved",
+    "medicare_levy_surcharge": "unresolved",
+    "private_health_rebate": "unresolved"
+  }
+}

@@ -1,0 +1,10 @@
+A: gross + tools allowance: TI=72800 basic=12628.00 LITO=0.00 netTax=12628.00 ML=1456.00 | withheld=13290
+   ML liable: liability=14084.00 result=-794.00 (+ refund / - payable)
+   ML exempt: liability=12628.00 result=662.00
+B: gross only: TI=72150 basic=12433.00 LITO=0.00 netTax=12433.00 ML=1443.00 | withheld=13290
+   ML liable: liability=13876.00 result=-586.00 (+ refund / - payable)
+   ML exempt: liability=12433.00 result=857.00
+v1 superseded (gross only): TI=71400 basic=12208.00 LITO=0.00 netTax=12208.00 ML=1428.00 | withheld=13100
+   ML liable: liability=13636.00 result=-536.00 (+ refund / - payable)
+   ML exempt: liability=12208.00 result=892.00
+MLS single base threshold: 97000

@@ -1,0 +1,5 @@
+tax 5278.00 lito 275.50 medicare 966.00 subtotal 5968.50
+PAYG 6020.00 minus subtotal (wages-only, illustrative): 51.50
+interest sighted Jan-Jun 2025: 44.52
+wages + sighted interest: 48344.52
+client phone list 960 vs debits sighted 3x80: 240

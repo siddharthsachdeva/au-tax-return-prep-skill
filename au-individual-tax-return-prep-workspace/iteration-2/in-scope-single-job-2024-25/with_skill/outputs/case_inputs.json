@@ -1,0 +1,14 @@
+{
+  "case_reference": "DEMO-2025-001",
+  "income_year": "2024-25",
+  "gross_salary_wages": "62000.00",
+  "approved_deductions": [{"description": "Union fees (Transport Workers Collective, 1 Jul 2024 - 30 Jun 2025)", "amount": "480.00", "evidence": "03_Deductions/union_fees_receipt.md (receipt issued 2 Jul 2025)", "agent_approved": true}],
+  "payg_withheld": "10500.00",
+  "mls_screen": {"hospital_cover_full_year": false, "spouse_or_dependants": false, "income_for_mls_purposes": "61520.00"},
+  "other_components": {
+    "study_training_loan_repayment": "verified_not_applicable",
+    "private_health_insurance_rebate_adjustment": "verified_not_applicable",
+    "other_offsets": "verified_not_applicable",
+    "medicare_levy_exemption": "verified_not_applicable"
+  }
+}

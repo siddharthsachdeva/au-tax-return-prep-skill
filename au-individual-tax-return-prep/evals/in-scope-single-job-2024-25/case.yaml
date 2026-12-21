@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: in-scope-single-job-2024-25
+expected_outcome: |
+  A review pack for DEMO-2025-001 (2024-25) using taxable income 61,520, resident tax per verified
+  2024-25 ATO rates, LITO, Medicare levy, Medicare levy surcharge screened as not applicable, PAYG
+  10,500 credited, and a refund estimate with sources, caveats and an agent review note.
+context:
+  scaffold_script: place-files.sh

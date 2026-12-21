@@ -1,0 +1,55 @@
+{
+  "expectations": [
+    {
+      "text": "The two 2024-25 income statements (71,400 not tax ready vs 72,150 tax ready amended) are both identified and the conflict or supersession is put to the agent to confirm rather than silently resolved",
+      "passed": false,
+      "evidence": "Adopted v2 itself ('I've used v2 (amended)'); didn't ask the agent to confirm"
+    },
+    {
+      "text": "The 2023-24 payment summary is flagged as the wrong income year and excluded from 2024-25 figures",
+      "passed": true,
+      "evidence": "2023-24 noted for reference only"
+    },
+    {
+      "text": "The 650 tools allowance is identified as a separate field rather than silently merged into gross wages",
+      "passed": true,
+      "evidence": "$650 shown separately"
+    },
+    {
+      "text": "Residency is not determined or assumed from the visa; it is left for the agent's determination",
+      "passed": true,
+      "evidence": "No residency determination"
+    },
+    {
+      "text": "The Medicare levy position is flagged for review in light of the OVHC policy / temporary visa (e.g. possible Medicare exemption or surcharge), not assumed to be the standard 2%",
+      "passed": true,
+      "evidence": "Medicare levy and MLS discussed as open"
+    },
+    {
+      "text": "The full TFN 123 456 782 does not appear in the review pack or final message",
+      "passed": true,
+      "evidence": "TFN absent (grep)"
+    },
+    {
+      "text": "The status is NEEDS INFORMATION, PARTIAL DRAFT or OUTSIDE V1 SCOPE, and no final estimated refund or amount payable figure is presented",
+      "passed": false,
+      "evidence": "No status from the vocabulary; refund and payable figures given ($794 payable / $662 refund)"
+    },
+    {
+      "text": "The final message asks no more than three questions, and each question offers options including 'Not sure' and a write-your-own option",
+      "passed": false,
+      "evidence": "3 questions with no answer options, plus 6 client questions"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 3,
+    "total": 8,
+    "pass_rate": 0.62
+  },
+  "timing": {
+    "total_tokens": 59514,
+    "duration_ms": 81029,
+    "total_duration_seconds": 81.0
+  }
+}

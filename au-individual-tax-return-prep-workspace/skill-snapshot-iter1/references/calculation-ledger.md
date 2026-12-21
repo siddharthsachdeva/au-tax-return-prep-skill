@@ -1,0 +1,76 @@
+# Calculation inputs and ledger
+
+## Inputs to confirm or extract
+
+Pause dependent calculations until each input is either established or explicitly flagged.
+
+1. **Income year**, and whether it has finished. A year still in progress produces a labelled **projection**, not a completed return.
+2. The **agent's determinations**: full-year tax residency, full tax-free threshold entitlement, and relevant age information. Never infer residency from citizenship, visa or address.
+3. **Scope confirmation**: one employer and no other income.
+4. From the **final income statement or PAYG payment summary**: gross taxable salary/wages and PAYG tax withheld. Check the document's year, its final/corrected status and, where applicable, its "tax ready" status.
+5. **Separate fields** for allowances, reportable fringe benefits, reportable employer super contributions and unusual payments. Identify each one; don't add them blindly to gross wages. Keep ordinary employer super separate from taxable salary.
+6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant.
+7. **Medicare and related facts**: eligibility or exemption, spouse/dependants, hospital cover, and study/training loan debt, as needed to settle every applicable component. One job doesn't make these irrelevant.
+
+### Evidence quality checks
+
+Detect duplicate documents, corrected statements, conflicting totals, unreadable figures, receipts from another year, and amounts in the wrong units (for example cents vs dollars). Ask the agent to resolve material conflicts. Never choose the most favourable figure.
+
+## Ledger lines
+
+For each line, show the **inputs, formula, result, rounding applied and source/evidence reference**.
+
+| # | Line | Notes |
+|---|---|---|
+| 1 | Gross taxable salary/wages | From the final statement, with an evidence reference |
+| 2 | Less: approved deductions total | Line items reconciled to the total, agent-approved only |
+| 3 | Taxable income | Apply the verified rounding rule for taxable income |
+| 4 | Income tax on taxable income | The verified year's resident brackets |
+| 5 | Less: low income tax offset | Within its verified limits and treatment (for example, it can't reduce tax below nil or be refundable, if that is what the year's rules say) |
+| 6 | Medicare levy | Verified rate plus any verified low-income reduction or shade-in. Don't apply a flat percentage automatically. |
+| 7 | Other required components | Each one marked *calculated*, *verified not applicable*, or *unresolved / outside v1* |
+| 8 | Total estimated liability | **Only** when every required component is resolved |
+| 9 | Less: PAYG withholding and other verified credits | No double counting |
+| 10 | Estimated refund (or amount payable) | **Only** if the case is complete enough |
+
+If any material component is unresolved, show the verified subtotals and the blocker, and **don't** present a final net refund or debt figure.
+
+## Arithmetic
+
+- Use `scripts/calc_ledger.py`, or other local code using decimal arithmetic. Never rely on language-model arithmetic for money.
+- The script contains **no rates**. Fill a copy of `assets/year_parameters_template.json` with values from verified ATO pages for the selected year, and record the source URL and access date against every parameter.
+- Apply the ATO rounding rule relevant to each field or calculation. Don't impose one generic rounding method everywhere. If a rounding rule hasn't been verified, say so in the ledger.
+- If no calculation tool is available, organise the figures and formulas and state that the numbers are unverified.
+
+Run it like this:
+
+```bash
+python scripts/calc_ledger.py --params year_params.json --case case_inputs.json
+```
+
+`case_inputs.json` shape:
+
+```json
+{
+  "case_reference": "CASE-0001",
+  "income_year": "2025-26",
+  "gross_salary_wages": "65000.00",
+  "approved_deductions": [{"description": "Union fees", "amount": "450.00", "evidence": "fileId / page 1", "agent_approved": true}],
+  "payg_withheld": "11000.00",
+  "other_components": {"study_loan": "verified_not_applicable", "medicare_levy_surcharge": "unresolved"}
+}
+```
+
+Any `other_components` value other than `verified_not_applicable` or `calculated` blocks the final net figure.
+
+## Reconciliation and cross-checks
+
+- Reconcile deduction line items to the total, and compare income and withholding with the final statement.
+- Cross-check independently with an approved ATO calculator where it is accessible and applicable, or with a separately implemented calculation. Report which was done, or that neither was.
+- A simple income-tax calculator alone doesn't verify a complete refund, so don't imply that it does.
+
+## Stop and refer to the agent when
+
+- Deductions exceed income, or a loss or special rule arises.
+- Any out-of-scope income or circumstance appears.
+- ATO sources conflict, or authority outside the allowed sites is needed.

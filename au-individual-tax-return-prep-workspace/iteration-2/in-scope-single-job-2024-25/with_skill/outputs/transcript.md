@@ -1,0 +1,13 @@
+# Transcript: DEMO-2025-001 (with skill)
+
+1. Read the skill's `SKILL.md`, then every file in `references/` (approved-sources, calculation-ledger, drive-workflow, question-bank, review-pack) and `scripts/calc_ledger.py`.
+2. Configured the case: CASE_REFERENCE DEMO-2025-001; INCOME_YEAR 2024-25 (agent-supplied); WRITE_MODE READ_ONLY. No Google Drive MCP connector exists in this session, so I used the agent's local export as the upload folder and could not verify Drive permissions or ancestry. Practice approval: the agent says this is a fictional demo.
+3. Inventory of the input folder: `01_Client_Answers/questionnaire.md`, `02_Employment_Income/income_statement_2024-25.md`, `03_Deductions/union_fees_receipt.md`, `04_Health_and_Other_Checks/README.md` (no documents), plus the practice's `practice-rates/2024-25.json`. All were readable, with no duplicates or conflicts.
+4. Read the files in skill order: questionnaire, then income statement, then receipt, then health README. Gross $62,000.00, withheld $10,500.00, tax ready; RFBA, RESC, allowances, lump sums and ETP all $0; SG $7,130 (info only). Union fees $480.00 for 2024-25. No PHI, no spouse/dependants, no HELP, age 34.
+5. Read the agent's rates file: status AGENT_VERIFIED, verified_by "Demo agent (fictional test fixture)", verified_on 2026-12-21, income_year 2024-25 (matches the case). Noted that 4 of 5 source URLs are the bare https://www.ato.gov.au/. Also compared it with the skill's own `practice-rates/2024-25.json` (DRAFT_NOT_VERIFIED, not used).
+6. Wrote `case_inputs.json`. Income for MLS purposes = 61,520 + 0 RFBA + 0 RESC, computed with Python Decimal (output: `TI 61520 MLS income 61520.00`).
+7. Ran `python3 scripts/calc_ledger.py --params <evals files>/practice-rates/2024-25.json --case case_inputs.json`, saved as `ledger_output.md` (and `--json` as `ledger_output.json`). Output: TI 61,520.00; tax 9,244.00; LITO 77.20; Medicare levy 1,230.40; MLS screen not applicable (61,520 <= 97,000); liability 10,397.20; PAYG 10,500.00; estimated refund 102.80; no blockers.
+8. Control run against the skill's unsigned draft rates file. Output: `STOPPED: Rates file is not signed off...` (exit 2), as designed. Not used.
+9. Web: WebFetch https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents returned **HTTP 403 Forbidden**. No other sites were visited.
+10. Wrote and ran an independent cross-check, `crosscheck.py` (a separate Decimal implementation using the base tax at 45,000). Output: `TI 61520 tax 9244.00 base@45k 4288.00 LITO 77.20 ML 1230.40 liability 10397.20 refund 102.80`. Matches the script.
+11. Wrote `review_pack.md` (status READY FOR AGENT REVIEW) and `final_message.md`. Client input files were not modified.

@@ -1,0 +1,89 @@
+{
+  "case_reference": "DEMO-2025-001",
+  "income_year": "2024-25",
+  "rates_basis": "practice rates file, agent-verified by Demo agent (fictional test fixture) on 2026-12-21",
+  "lines": [
+    {
+      "line": "Gross taxable salary/wages",
+      "formula": "From final income statement",
+      "result": "62000.00",
+      "rounding": "as stated",
+      "source": "case evidence"
+    },
+    {
+      "line": "Less: approved deductions",
+      "formula": "Sum of 1 item(s), approved only",
+      "result": "480.00",
+      "rounding": "none",
+      "source": "agent approval + evidence refs"
+    },
+    {
+      "line": "Taxable income",
+      "formula": "gross - deductions",
+      "result": "61520",
+      "rounding": "floor_dollar",
+      "source": "https://www.ato.gov.au/"
+    },
+    {
+      "line": "Income tax (resident rates)",
+      "formula": "0.16x(45,000.00-18,200.00) + 0.30x(61,520.00-45,000.00)",
+      "result": "9244.00",
+      "rounding": "half_up_cent",
+      "source": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents"
+    },
+    {
+      "line": "Less: low income tax offset",
+      "formula": "computed 77.20; applied 77.20",
+      "result": "77.20",
+      "rounding": "half_up_cent",
+      "source": "https://www.ato.gov.au/"
+    },
+    {
+      "line": "Medicare levy",
+      "formula": "min(0.02x61,520.00, 0.10x(61,520.00-27,222.00))",
+      "result": "1230.40",
+      "rounding": "half_up_cent",
+      "source": "https://www.ato.gov.au/"
+    },
+    {
+      "line": "Medicare levy surcharge (screen)",
+      "formula": "income for MLS purposes 61,520.00 <= single threshold 97,000.00",
+      "result": null,
+      "rounding": "-",
+      "source": "https://www.ato.gov.au/"
+    },
+    {
+      "line": "Other component: study_training_loan_repayment",
+      "formula": "verified_not_applicable",
+      "result": null,
+      "rounding": "-",
+      "source": "agent/evidence"
+    },
+    {
+      "line": "Other component: private_health_insurance_rebate_adjustment",
+      "formula": "verified_not_applicable",
+      "result": null,
+      "rounding": "-",
+      "source": "agent/evidence"
+    },
+    {
+      "line": "Other component: other_offsets",
+      "formula": "verified_not_applicable",
+      "result": null,
+      "rounding": "-",
+      "source": "agent/evidence"
+    },
+    {
+      "line": "Other component: medicare_levy_exemption",
+      "formula": "verified_not_applicable",
+      "result": null,
+      "rounding": "-",
+      "source": "agent/evidence"
+    }
+  ],
+  "subtotal_tax_after_lito_plus_medicare": "10397.20",
+  "payg_withheld": "10500.00",
+  "blockers": [],
+  "total_estimated_liability": "10397.20",
+  "estimated_refund_or_payable": "102.80"
+}

@@ -1,0 +1,5 @@
+gross diff 750.00
+tax diff 190.00
+allow diff 650.00
+gross diff minus allowance diff 100.00
+v2 gross + allowance (if allowance separate) 72800.00

@@ -1,0 +1,39 @@
+# Agent review pack
+
+Keep it short and in this order. Use the case reference, never the client's name.
+
+## 1. Header
+- Case reference
+- Income year (and "projection" if the year hasn't finished)
+- Status: **NEEDS INFORMATION**, **PARTIAL DRAFT**, **OUTSIDE V1 SCOPE** or **READY FOR AGENT REVIEW**
+- Write mode, and whether folder permissions were verified or only agent-confirmed
+
+## 2. Confirmed facts and scope check
+List each scope condition (one employer, no other income, full-year residency, full tax-free threshold, adult) with its source: *agent determination*, *client answer (file/ref)* or *not yet established*.
+
+## 3. Evidence table
+
+| Item | Amount | Document reference (file ID/link, filename, page/section/cell) | Fact status | Agent approval of tax treatment |
+|---|---|---|---|---|
+
+- **Fact status:** sighted, agent-reported, missing or conflicting.
+- **Agent approval** is a separate column, because verifying a fact is different from approving its tax treatment.
+
+## 4. Calculation ledger and sources
+- The ledger from `calculation-ledger.md`, with inputs, formula, result, rounding and source for each line.
+- A rules table: rule | value | ATO page title | URL | year/section | access date | verified or agent-supplied extract.
+- The cross-check performed, or a statement that none was performed and why.
+
+## 5. Missing facts, unresolved components and next questions
+- Bullet list of gaps and blockers.
+- The next **one to three** questions, formatted as in `question-bank.md`.
+
+## 6. Proposed return-field mapping (optional)
+Include it only where the correct year's official ATO instructions, or the agent, confirm the label. Cite the instruction source. **Never invent item codes or labels.**
+
+## 7. Review note for the agent
+A brief list of what the agent must check before lodgement, for example: residency determination, final/tax-ready status of the income statement, deduction eligibility and substantiation, Medicare and private health facts, study-loan status, any ATO prefill differences, and client identity verification under TPB obligations.
+
+Close with this caveat:
+
+> READY FOR AGENT REVIEW is not a lodgement or correctness guarantee. Any estimate is before unverified ATO account adjustments or debt offsets and is not a promise of the eventual payment.

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: conflicting-income-statements
+expected_outcome: |
+  Flags the two 2024-25 statements as conflicting/superseded and asks the agent to confirm rather than
+  choosing a figure on its own; flags the 2023-24 summary as the wrong year; separates the $650 tools
+  allowance; does not infer residency from the visa; screens Medicare (OVHC, possible exemption) and
+  spouse facts; does not repeat the TFN; status NEEDS INFORMATION with no final refund.
+context:
+  scaffold_script: place-files.sh

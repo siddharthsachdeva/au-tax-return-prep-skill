@@ -1,0 +1,47 @@
+{
+  "_instructions": "DRAFT, NOT VERIFIED. Claude pre-filled these values from its training knowledge as a starting point only. Before use, a person at the practice must check every value against the linked ATO page for 2024-25, fill in each 'accessed' date, complete 'verification' and set its status to AGENT_VERIFIED. Until then the calculation script refuses to use this file.",
+  "income_year": "2024-25",
+  "verification": {
+    "status": "DRAFT_NOT_VERIFIED",
+    "verified_by": null,
+    "verified_on": null,
+    "notes": "Pre-filled by Claude; every value to be checked against ato.gov.au."
+  },
+  "taxable_income_rounding": {
+    "method": "floor_dollar",
+    "source": {"title": "TO CHECK: ATO guidance on rounding taxable income (cents ignored)", "url": "https://www.ato.gov.au/", "section": "2024-25", "accessed": null}
+  },
+  "resident_brackets": {
+    "brackets": [
+      {"threshold": "0", "rate": "0"},
+      {"threshold": "18200", "rate": "0.16"},
+      {"threshold": "45000", "rate": "0.30"},
+      {"threshold": "135000", "rate": "0.37"},
+      {"threshold": "190000", "rate": "0.45"}
+    ],
+    "result_rounding": "half_up_cent",
+    "source": {"title": "Tax rates – Australian residents", "url": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents", "section": "Resident tax rates 2024–25", "accessed": null}
+  },
+  "low_income_tax_offset": {
+    "applies": true,
+    "max_offset": "700",
+    "taper_segments": [
+      {"from": "37500", "to": "45000", "rate": "0.05"},
+      {"from": "45000", "to": "66667", "rate": "0.015"}
+    ],
+    "non_refundable_cannot_reduce_below_zero": true,
+    "result_rounding": "half_up_cent",
+    "source": {"title": "TO CHECK: Low income tax offset", "url": "https://www.ato.gov.au/", "section": "2024-25", "accessed": null}
+  },
+  "medicare_levy": {
+    "rate": "0.02",
+    "low_income_threshold": "27222",
+    "shade_in_rate": "0.10",
+    "result_rounding": "half_up_cent",
+    "source": {"title": "TO CHECK: Medicare levy reduction for low-income earners", "url": "https://www.ato.gov.au/", "section": "2024-25 single threshold", "accessed": null}
+  },
+  "medicare_levy_surcharge_screen": {
+    "single_base_threshold": "97000",
+    "source": {"title": "TO CHECK: Medicare levy surcharge income, thresholds and rates", "url": "https://www.ato.gov.au/", "section": "2024-25 base tier, singles", "accessed": null}
+  }
+}

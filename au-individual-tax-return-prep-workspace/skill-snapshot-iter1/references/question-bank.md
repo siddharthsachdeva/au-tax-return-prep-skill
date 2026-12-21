@@ -1,0 +1,80 @@
+# Asking focused questions
+
+## Rules
+- Read the supplied material first. Reuse answers already given.
+- Ask **at most three questions per turn**, usually one or two. Prioritise facts that affect scope or the next calculation.
+- Explain in one line why each answer matters.
+- Give a short set of sensible, mutually exclusive options (unless you are explicitly asking the person to select all that apply). Always include **"Not sure"** and **"Write my own answer"**. If the interface already provides a free-text "Other" option, use that instead of duplicating it.
+- Never preselect an answer, and never favour an option because it produces a bigger refund.
+- A free-text answer carries the same weight as a selected option, and it may reveal an out-of-scope case.
+- An unanswered question is never "no" or "zero".
+- Keep organising independent documents while you wait, but pause dependent calculations.
+- Don't ask every possible intake question at once. Ask follow-ups only when they become relevant.
+
+## Ready-made questions (adapt as needed)
+
+**Practice approval** (ask before requesting real client documents)
+Q: Has the practice approved this AI workflow, and has client permission for disclosure to an AI provider been dealt with?
+A. Yes, approved and permission dealt with
+B. This is a demo case using fictional data only
+C. Not yet / pending
+D. Not sure
+E. Write my own answer: ______
+
+**Income year**
+Q: Which income year are we preparing?
+A. 2025–26
+B. 2024–25
+C. Not sure
+D. Write my own answer: ______
+*(Adjust the options to the plausible years. Never assume the year from today's date.)*
+
+**Scope: other income**
+Q: Is this the client's only income for that year, including bank interest?
+A. Yes, one salary/wage job and no other income
+B. No, there is another income source
+C. Not sure
+D. Write my own answer: ______
+
+**Residency and tax-free threshold** (agent determination)
+Q: What is your residency determination for the full income year?
+A. Australian resident for tax purposes for the whole year, entitled to the full tax-free threshold
+B. Part-year resident, foreign resident or working holiday maker
+C. Not sure / not yet determined
+D. Write my own answer: ______
+
+**Deductions**
+Q: What is the status of deductions?
+A. The tax agent confirms there are no deductions
+B. The tax agent has approved an itemised deduction list
+C. Not sure / deductions have not been reviewed
+D. Write my own answer: ______
+
+**Conflicting statements**
+Q: Two income statements show different gross amounts (file A: $X; file B: $Y). Which should be used?
+A. File A is the final/corrected statement
+B. File B is the final/corrected statement
+C. Neither. I'll obtain the tax-ready statement.
+D. Not sure
+E. Write my own answer: ______
+
+**Write mode**
+Q: Should I write draft workpapers to Drive?
+A. Read-only. Give me drafts in this conversation only.
+B. Read and draft, only in the private workpapers folder I'll specify
+C. Not sure
+D. Write my own answer: ______
+
+**Medicare / private health / study loan** (ask only when needed)
+Q: Did the client hold an appropriate level of private patient hospital cover for the whole year?
+A. Yes, for the whole year
+B. For part of the year
+C. No
+D. Not sure
+E. Write my own answer: ______
+
+Q: Did the client have a study or training support loan (for example HELP) at any time during the year?
+A. Yes
+B. No, confirmed by the agent
+C. Not sure
+D. Write my own answer: ______

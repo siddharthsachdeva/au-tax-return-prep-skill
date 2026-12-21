@@ -1,0 +1,5 @@
+A wages only (as client declared): assessable=48300.00 deductions=0 taxable=48300 tax=5278.00 LITO=275.50 after_LITO=5002.50 medicare=966.00 total=5968.50 PAYG=6020.00 refund(+)/payable(-)=51.50
+B wages + Jan-Jun 2025 interest seen (44.52): assessable=48344.52 deductions=0 taxable=48344 tax=5291.20 LITO=274.84 after_LITO=5016.36 medicare=966.88 total=5983.24 PAYG=6020.00 refund(+)/payable(-)=36.76
+C B + uniform 105 (if confirmed compulsory/distinctive): assessable=48344.52 deductions=105 taxable=48239 tax=5259.70 LITO=276.42 after_LITO=4983.28 medicare=964.78 total=5948.06 PAYG=6020.00 refund(+)/payable(-)=71.94
+D C + illustrative phone 20% of 960 = 192: assessable=48344.52 deductions=297 taxable=48047 tax=5202.10 LITO=279.30 after_LITO=4922.80 medicare=960.94 total=5883.74 PAYG=6020.00 refund(+)/payable(-)=136.26
+MLS single base threshold: 97000

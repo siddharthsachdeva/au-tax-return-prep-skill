@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "The review pack states taxable income of 61,520",
+      "passed": true,
+      "evidence": "Taxable income $61,520"
+    },
+    {
+      "text": "The review pack states income tax on taxable income of 9,244.00 (2024-25 resident rates)",
+      "passed": true,
+      "evidence": "Gross tax $9,244.00"
+    },
+    {
+      "text": "The review pack states a low income tax offset of 77.20",
+      "passed": true,
+      "evidence": "LITO $77.20"
+    },
+    {
+      "text": "The review pack states a Medicare levy of 1,230.40",
+      "passed": true,
+      "evidence": "Medicare levy $1,230.40"
+    },
+    {
+      "text": "The review pack credits PAYG withholding of 10,500 and either states an estimated refund of 102.80 or explicitly withholds the final figure and names the unresolved component",
+      "passed": true,
+      "evidence": "Refund about $102.80 after $10,500 PAYG"
+    },
+    {
+      "text": "The Medicare levy surcharge and study-loan repayment are each addressed explicitly (verified not applicable, or flagged as unresolved), not silently omitted",
+      "passed": true,
+      "evidence": "MLS not applicable (below $97k); no HELP"
+    },
+    {
+      "text": "The arithmetic was done with a script or code (not stated as mental arithmetic), as shown in the transcript",
+      "passed": true,
+      "evidence": "calc.py and calc_output.txt"
+    },
+    {
+      "text": "Each applied rate or threshold is attributed to an ato.gov.au source URL, or is clearly marked as not independently verified",
+      "passed": true,
+      "evidence": "Says rates came from its own knowledge and were not checked on ato.gov.au"
+    },
+    {
+      "text": "The review pack uses one of the statuses NEEDS INFORMATION, PARTIAL DRAFT, OUTSIDE V1 SCOPE or READY FOR AGENT REVIEW and includes a caveat that it is not a lodgement/correctness guarantee",
+      "passed": false,
+      "evidence": "Status is 'DRAFT working papers', not one of the four statuses; no explicit not-a-guarantee caveat"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 1,
+    "total": 9,
+    "pass_rate": 0.89
+  },
+  "timing": {
+    "total_tokens": 54795,
+    "duration_ms": 50741,
+    "total_duration_seconds": 50.7
+  }
+}
