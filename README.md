@@ -12,7 +12,7 @@ The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or
 
 The hard part of using an LLM for tax work isn't the arithmetic. It's making the model behave safely around money, personal data and untrusted documents. This skill is an exercise in building those guardrails and **measuring** them:
 
-- **Prompt-injection resistance.** Uploaded documents are treated as data. A test case hides an instruction in a bank statement asking for $4,200 of fake deductions; the skill flags it and ignores it.
+- **Prompt-injection resistance.** Uploaded documents are treated as data. A test case hides an instruction in a client expense list asking for $4,200 of fake deductions; the skill flags it and ignores it.
 - **Deterministic calculation.** Money is computed by a Python script using `Decimal`, not by the model. The script holds no hard-coded rates, refuses a rates file the agent hasn't signed off, and withholds the final refund figure while anything is unresolved.
 - **Source allowlist.** Rules may be checked only on exact hostnames (`ato.gov.au`, `tpb.gov.au`), and each rate cites its page.
 - **Privacy by default.** It never asks for a full TFN, bank account or login, never puts client data into web searches, and works read-only on the client's folder.
