@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>How my AI tax-prep skill works</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=block">
+<style>body{margin:0;background:#05070D}svg{display:block}.h{font-family:"Space Grotesk"}.b{font-family:Inter}.m{font-family:"JetBrains Mono"}</style>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"></svg>
+<script>
+// Deterministic animation: render(t) draws the diagram at t seconds. build_gif.mjs steps through it.
+const BG='#05070D',CARD='#0E1120',LINE='#2A3555',INK='#FFFFFF',SOFT='#AAB4CC',AI='#FBBF24',CODE='#22D3EE',HUMAN='#4ADE80';
+const svg=document.getElementById('s'),NS=svg.namespaceURI,anims=[];
+const el=(n,a,p=svg,txt)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e};
+const text=(p,x,y,s,size,fill,cls='b',weight=400,anchor='start')=>el('text',{x,y,'font-size':size,fill,class:cls,'font-weight':weight,'text-anchor':anchor},p,s);
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const defs=el('defs',{});
+defs.innerHTML=`<pattern id="g" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#0C111B" stroke-width="1.5"/></pattern><filter id="blur" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="13"/></filter>`;
+el('rect',{width:1080,height:1350,fill:BG});el('rect',{width:1080,height:1350,fill:'url(#g)'});
+
+// Something that is dim until its first time, then flashes at every time listed.
+function lit(times,glow){
+  const g=el('g',{});let halo;
+  if(glow)halo=el('rect',{x:glow.x,y:glow.y,width:glow.w,height:glow.h,rx:14,fill:'none',stroke:glow.c,'stroke-width':14,filter:'url(#blur)'},g);
+  const body=el('g',{},g);
+  anims.push(t=>{body.setAttribute('opacity',(.17+.83*ease((t-times[0])/.35)).toFixed(3));
+    if(halo){let k=0;for(const a of times)if(t>=a)k=Math.max(k,ease((t-a)/.25)*(1-ease((t-a-.35)/.7)));halo.setAttribute('opacity',k.toFixed(3))}});
+  return body;
+}
+function card(times,x,y,w,h,c,sw=3){const g=lit(times,{x,y,w,h,c});el('rect',{x,y,width:w,height:h,rx:14,fill:CARD,stroke:c,'stroke-width':sw},g);return g}
+function arrow(t0,t1,x1,y1,x2,y2,c){
+  const g=el('g',{}),dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);
+  const l=el('line',{x1,y1,x2:x1,y2:y1,stroke:c,'stroke-width':4},g);
+  const head=el('path',{d:'M0 0L-15 -9L-15 9z',fill:c,transform:`translate(${x2} ${y2}) rotate(${dx?(dx>0?0:180):90})`},g);
+  const halo=el('circle',{r:17,fill:c,filter:'url(#blur)'},g),dot=el('circle',{r:7,fill:INK},g);
+  anims.push(t=>{g.setAttribute('display',t<t0?'none':'inline');const k=ease((t-t0)/(t1-t0)),done=t>=t1;
+    const x=x1+(x2-x1)*k,y=y1+(y2-y1)*k;l.setAttribute('x2',done?x2-dx*12:x);l.setAttribute('y2',done?y2-dy*12:y);
+    head.setAttribute('display',done?'inline':'none');
+    for(const o of[halo,dot]){o.setAttribute('cx',x);o.setAttribute('cy',y);o.setAttribute('display',done?'none':'inline')}});
+}
+
+const L=48,LW=580,R=752,RW=280,H=112,TOP=284,STEP=142,BOT=984,row=i=>TOP+i*STEP;
+
+// Header and legend
+const title=text(svg,540,88,'',56,INK,'h',700,'middle');
+el('tspan',{},title,'How my ');el('tspan',{fill:HUMAN},title,'AI tax-prep skill');el('tspan',{},title,' works');
+text(svg,540,136,'AI reads. Code calculates. A registered tax agent decides.',29,SOFT,'b',400,'middle');
+for(const[x,c,s]of[[176,AI,'Claude (AI)'],[436,CODE,'Python code'],[700,HUMAN,'Human tax agent']]){el('circle',{cx:x,cy:183,r:10,fill:c});text(svg,x+22,192,s,25,INK,'b',600)}
+
+// The skill (dashed frame, traced solid at the end) and the agent's lane
+const FX=26,FY=222,FW=624,FH=BOT-FY,T0=15.4,T1=16.7;
+const frame={x:FX,y:FY,width:FW,height:FH,rx:18,fill:'none'};
+const dash=el('rect',{...frame,stroke:'#53618A','stroke-width':2.5,'stroke-dasharray':'9 8'});
+const solid=el('rect',{...frame,stroke:HUMAN,'stroke-width':4,pathLength:1,'stroke-dasharray':'1 1'});
+const badge=el('rect',{x:46,y:236,width:102,height:34,rx:6,fill:HUMAN});
+const bt=text(svg,58,261,'SKILL',26,INK,'m',700);
+text(svg,164,261,'instructions + code, step by step',24,SOFT,'b');
+anims.push(t=>{const k=ease((t-T0)/(T1-T0));solid.setAttribute('display',t<T0?'none':'inline');solid.setAttribute('stroke-dashoffset',1-k);
+  const on=t>=T1;badge.setAttribute('display',on?'inline':'none');bt.setAttribute('fill',on?BG:INK);dash.setAttribute('display',on?'none':'inline')});
+el('rect',{x:R-20,y:FY,width:RW+40,height:FH,rx:18,fill:'#0A1A18'});
+text(svg,R+RW/2,261,'Agent stays in control',24,HUMAN,'b',600,'middle');
+
+// Main path
+const steps=[[[.6],AI,'Read the client’s documents','One folder only, never edited'],
+ [[1.9,4.7],AI,'Look for problems','Missing, conflicting or out of scope?'],
+ [[5.7,7.6],CODE,'Check the tax rates file','Not signed off? The script stops.'],
+ [[8.6],CODE,'Calculate the tax','Open issue? No refund figure shown.'],
+ [[10],AI,'Build the review pack','Workings, sources, open questions']];
+steps.forEach(([ts,c,a,b],i)=>{const y=row(i),g=card(ts,L,y,LW,H,c);
+  el('circle',{cx:L+54,cy:y+H/2,r:29,fill:c},g);text(g,L+54,y+H/2+11,i+1,32,BG,'h',700,'middle');
+  text(g,L+104,y+49,a,31,INK,'h',700);text(g,L+104,y+86,b,25,SOFT)});
+for(const[i,ts,a,b]of[[1,[3.4],'Answers questions','max 3 at a time'],[2,[6.5],'Signs off the rates','for that income year'],[4,[11.5],'Reviews and lodges','the AI never does']]){
+  const y=row(i),g=card(ts,R,y,RW,H,HUMAN);text(g,R+RW/2,y+49,a,26,INK,'h',700,'middle');text(g,R+RW/2,y+85,b,24,SOFT,'b',400,'middle')}
+const mid=L+LW/2,gl=L+LW+4,gr=R-4;
+[[1.5,1.9],[5.3,5.7],[8.2,8.6],[9.6,10]].forEach(([a,b],i)=>arrow(a,b,mid,row(i)+H+2,mid,row(i+1)-2,SOFT));
+arrow(2.9,3.4,gl,row(1)+38,gr,row(1)+38,AI);arrow(4.2,4.7,gr,row(1)+76,gl,row(1)+76,HUMAN);
+arrow(7.1,7.6,gr,row(2)+56,gl,row(2)+56,HUMAN);arrow(11,11.5,gl,row(4)+56,gr,row(4)+56,AI);
+
+// Guardrails and evals
+const by=1010,bh=230;let g=card([12.5],26,by,624,bh,LINE);
+text(g,52,by+43,'Guardrails on every step',28,INK,'h',700);
+['Never signs, lodges or contacts the ATO','Never asks for a full TFN or password','Checks rules only on ATO and TPB sites','Ignores instructions hidden in files'].forEach((s,i)=>{
+  const y=by+87+i*39,q=lit([12.8+i*.4]);el('path',{d:`M54 ${y-9}l7 8l14 -17`,fill:'none',stroke:HUMAN,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},q);text(q,88,y,s,25,SOFT)});
+g=card([14.6],674,by,378,bh,LINE);
+text(g,697,by+43,'Tested, not just prompted',27,INK,'h',700);
+text(g,697,by+105,'100%',50,HUMAN,'h',700);text(g,838,by+84,'of checks passed',24,SOFT);text(g,838,by+114,'(71% without it)',24,SOFT);
+text(g,697,by+157,'3 made-up cases, 1 run each',24,SOFT);text(g,697,by+198,'+ 28 calculator unit tests',24,SOFT);
+
+// Footer
+text(svg,540,1288,'github.com/siddharthsachdeva/au-tax-return-prep-skill',26,INK,'m',500,'middle');
+const f=text(svg,540,1325,'',23,SOFT,'b',400,'middle');
+el('tspan',{fill:HUMAN,class:'m'},f,'isiddharth.me');el('tspan',{},f,'  ·  Experimental v1: one job, no other income. Not tax advice.');
+
+window.DURATION=17.4;
+window.render=t=>anims.forEach(a=>a(t));
+render(0);
+if(!location.hash){const s=performance.now(),loop=n=>{render(((n-s)/1000)%(DURATION+10));requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+</script>

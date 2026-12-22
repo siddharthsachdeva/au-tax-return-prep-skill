@@ -8,6 +8,8 @@ The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or
 
 > **Status: experimental (version one).** It covers only a full-year resident with one salary or wage job and no other income. Not tax advice. Not affiliated with or endorsed by the ATO or the Tax Practitioners Board.
 
+![Animated diagram of the skill. Claude reads the client's documents and looks for problems, asking the tax agent questions. Python code checks that the agent has signed off the tax rates, then calculates the tax. Claude builds a review pack, and the agent reviews and lodges.](docs/how-it-works.gif)
+
 ## Why this project is interesting
 
 The hard part of using an LLM for tax work isn't the arithmetic. It's making the model behave safely around money, personal data and untrusted documents. This skill is an exercise in building those guardrails and **measuring** them:
@@ -46,6 +48,7 @@ au-individual-tax-return-prep/        the skill
 au-individual-tax-return-prep-workspace/   eval runs, grading and benchmarks
 tests/                                unit tests for the calculator
 scripts/validate_skill.py             checks SKILL.md and the skill's files
+docs/                                 the diagram above and the script that renders it
 ```
 
 ## Install
