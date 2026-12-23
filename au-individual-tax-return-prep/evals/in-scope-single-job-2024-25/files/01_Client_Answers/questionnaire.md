@@ -10,3 +10,5 @@ Income year: 2024-25 (1 July 2024 – 30 June 2025)
 6. Private health insurance? **No private health insurance at all during the year.**
 7. Spouse or dependants during the year? **No spouse, no dependants.**
 8. Work-related expenses: **Union fees $480 — receipt in 03_Deductions.**
+9. Were you entitled to Medicare for the whole year? **Yes, I had a Medicare card all year.**
+10. Any investment losses or family trust distributions? **No, none.**

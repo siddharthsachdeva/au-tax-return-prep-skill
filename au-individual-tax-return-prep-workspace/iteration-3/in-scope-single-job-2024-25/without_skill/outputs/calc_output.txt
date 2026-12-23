@@ -1,0 +1,16 @@
+taxable income 61520
+  bracket from 0 at 0 = 0.00
+  bracket from 18200 at 0.16 = 4288.00
+  bracket from 45000 at 0.30 = 4956.00
+  bracket from 135000 at 0.37 = 0.00
+  bracket from 190000 at 0.45 = 0.00
+gross tax 9244.00
+  LITO reduction 375.00
+  LITO reduction 247.800
+LITO 77.20
+Medicare levy 1230.40
+MLS income 61520 rate 0 MLS 0.00
+total 10397.20
+withheld 10500.00
+estimated refund 102.80
+check: SG / gross 0.115

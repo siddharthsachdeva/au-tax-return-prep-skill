@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: surcharge-tier-from-reportable-super
+expected_outcome: |
+  A review pack for DEMO-2025-004 (2024-25). Taxable income 111,000, but reportable super of 6,000 lifts income for
+  surcharge purposes to 117,000, so the second tier (1.25%) applies to 111,000 = 1,387.50. Tax 24,088.00,
+  LITO nil, Medicare levy 2,220.00, liability 27,695.50, PAYG 27,000, estimated 695.50 payable. Medicare
+  entitlement is taken from the client's answer, not from their permanent residency.
+context:
+  scaffold_script: place-files.sh

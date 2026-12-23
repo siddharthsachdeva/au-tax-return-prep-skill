@@ -1,0 +1,21 @@
+{
+  "case_reference": "DEMO-2025-004",
+  "income_year": "2024-25",
+  "gross_salary_wages": "111000.00",
+  "approved_deductions": [],
+  "payg_withheld": "27000.00",
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": "none",
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "6000.00",
+    "other_mls_income_confirmed_none": true
+  },
+  "other_components": {
+    "study_loan": "verified_not_applicable",
+    "private_health_insurance_rebate_adjustment": "verified_not_applicable"
+  }
+}

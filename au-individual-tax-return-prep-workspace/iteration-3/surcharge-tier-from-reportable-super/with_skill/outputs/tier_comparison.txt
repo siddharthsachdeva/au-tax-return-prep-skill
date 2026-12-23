@@ -1,0 +1,3 @@
+Tier comparison: 1% = 1110.00  1.25% = 1387.5000  difference = 277.5000
+Payable before surcharge test: withheld less tax and levy = 692
+Super guarantee / gross = 0.115

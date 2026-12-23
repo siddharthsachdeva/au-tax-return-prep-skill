@@ -14,6 +14,7 @@ Usage:
 import argparse
 import json
 import sys
+from datetime import date
 from decimal import Decimal, ROUND_FLOOR, ROUND_HALF_UP, InvalidOperation
 
 RESOLVED_STATES = {"verified_not_applicable", "calculated"}
@@ -57,6 +58,75 @@ def check_source(block, label):
 
 def money(x):
     return f"{x:,.2f}"
+
+
+def days_in_income_year(label):
+    """'2023-24' -> 366 (1 July 2023 to 30 June 2024)."""
+    try:
+        start = int(str(label)[:4])
+        return (date(start + 1, 7, 1) - date(start, 7, 1)).days
+    except ValueError:
+        raise ParamError(f"income_year must look like 2024-25, got {label!r}")
+
+
+def levy_exemption(med):
+    """Return (state, reason). State is 'none', 'full_year' or 'unresolved'."""
+    ex = med.get("levy_exemption")
+    if ex == "none":
+        return "none", ""
+    if ex == "full_year":
+        if med.get("spouse_or_dependants") is not False:
+            return "unresolved", "exemption claimed, but spouse/dependants not ruled out"
+        if med.get("exemption_agent_approved") is not True or not med.get("exemption_evidence"):
+            return "unresolved", "exemption needs agent approval and an evidence reference"
+        return "full_year", "full-year exemption approved by the agent"
+    if ex == "part_year":
+        return "unresolved", "part-year exemption is outside v1"
+    return "unresolved", "Medicare entitlement/exemption not established"
+
+
+def surcharge(med, sp, exemption, ti, low_threshold, year_days):
+    """Medicare levy surcharge for a single person. Returns (state, reason, amount)."""
+    tiers = [(D(x.get("above"), "surcharge tier threshold"), D(x.get("rate"), "surcharge tier rate"))
+             for x in sp.get("single_tiers") or []]
+    if not tiers or tiers != sorted(tiers) or len({a for a, _ in tiers}) != len(tiers):
+        raise ParamError("Surcharge single_tiers must be listed in ascending order")
+
+    if med.get("spouse_or_dependants") is not False:
+        return "unresolved", "spouse/dependants present or not established: family tiers are outside v1", None
+    if exemption == "full_year":
+        return "verified_not_applicable", "exempt from the Medicare levy all year, no dependants", None
+
+    days = med.get("days_without_hospital_cover")
+    if days is not None and (type(days) is not int or not 0 <= days <= year_days):
+        raise ParamError(f"days_without_hospital_cover must be a whole number from 0 to {year_days}")
+    if days == 0:
+        return "verified_not_applicable", "appropriate hospital cover all year", None
+
+    if (med.get("reportable_fringe_benefits") is None or med.get("reportable_super_contributions") is None
+            or med.get("other_mls_income_confirmed_none") is not True):
+        return "unresolved", "income for surcharge purposes not established", None
+    fringe = D(med["reportable_fringe_benefits"], "reportable_fringe_benefits")
+    supr = D(med["reportable_super_contributions"], "reportable_super_contributions")
+    if fringe < 0 or supr < 0:
+        raise ParamError("Reportable fringe benefits and super contributions cannot be negative")
+    income = ti + fringe + supr
+    if income <= tiers[0][0]:
+        return ("verified_not_applicable",
+                f"income for surcharge purposes {money(income)} <= single threshold {money(tiers[0][0])}", None)
+    if days is None:
+        return "unresolved", f"income for surcharge purposes {money(income)} is over the threshold; days without cover not established", None
+    if exemption != "none":
+        return "unresolved", "over the threshold, and the levy exemption is unresolved", None
+    if ti <= low_threshold:
+        return "unresolved", "over the threshold, but taxable income is in the low-income range: refer to the agent", None
+
+    # The tier is set by income for surcharge purposes; the rate applies only to
+    # taxable income plus reportable fringe benefits.
+    rate = [r for above, r in tiers if income > above][-1]
+    amount = rnd((ti + fringe) * rate * days / year_days, sp.get("result_rounding"), "Medicare levy surcharge")
+    return ("calculated",
+            f"{rate}x({money(ti)}+{money(fringe)})x{days}/{year_days} days; tier set by income of {money(income)}", amount)
 
 
 def main():
@@ -160,44 +230,39 @@ def main():
         lines.append(("Less: low income tax offset", f"computed {money(lito)}; applied {money(lito_used)}", lito_used, lito_p.get("result_rounding"), src_l["url"]))
         net_tax = tax - lito_used
 
-        # 6. Medicare levy (single, with low-income shade-in)
+        # 6. Medicare levy (single, with low-income shade-in, or a full-year exemption)
+        if "mls_screen" in c:
+            raise ParamError("mls_screen has been replaced by the 'medicare' block: see references/medicare.md")
+        med = c.get("medicare") or {}
+        exemption, why = levy_exemption(med)
         ml = p["medicare_levy"]
         src_m = check_source(ml, "Medicare levy")
         rate = D(ml.get("rate"), "Medicare rate")
         low = D(ml.get("low_income_threshold"), "Medicare low-income threshold")
         shade = D(ml.get("shade_in_rate"), "Medicare shade-in rate")
-        if ti <= low:
+        if exemption == "full_year":
+            levy, formula = Decimal("0"), f"nil: {why} ({med['exemption_evidence']})"
+        elif ti <= low:
             levy, formula = Decimal("0"), f"TI <= {money(low)}: nil"
         else:
             full, shaded = ti * rate, (ti - low) * shade
             levy = min(full, shaded)
             formula = f"min({rate}x{money(ti)}, {shade}x({money(ti)}-{money(low)}))"
+        if exemption == "unresolved":
+            formula += "; before any exemption"
+            blockers.append(f"Component unresolved: Medicare levy ({why})")
         levy = rnd(levy, ml.get("result_rounding"), "Medicare levy")
         lines.append(("Medicare levy", formula, levy, ml["result_rounding"], src_m["url"]))
 
-        # 7a. Medicare levy surcharge screen (screening only; v1 does not calculate MLS)
-        mls_p = p.get("medicare_levy_surcharge_screen")
-        mls_c = c.get("mls_screen")
-        if mls_c is not None:
-            if not mls_p:
-                blockers.append("MLS screen requested but rates file has no medicare_levy_surcharge_screen block")
-            else:
-                src_s = check_source(mls_p, "MLS screen")
-                thr = D(mls_p.get("single_base_threshold"), "MLS single base threshold")
-                cover = mls_c.get("hospital_cover_full_year")
-                fam = mls_c.get("spouse_or_dependants")
-                inc = mls_c.get("income_for_mls_purposes")
-                if fam is not False or cover is None or inc is None:
-                    state, why = "unresolved", "family status, cover or income for MLS purposes not established"
-                elif cover is True:
-                    state, why = "verified_not_applicable", "appropriate hospital cover all year"
-                elif D(inc, "income for MLS purposes") <= thr:
-                    state, why = "verified_not_applicable", f"income for MLS purposes {money(D(inc, 'mls income'))} <= single threshold {money(thr)}"
-                else:
-                    state, why = "unresolved", "above threshold without full-year cover: surcharge applies, outside v1 calculation"
-                if state not in RESOLVED_STATES:
-                    blockers.append(f"Component unresolved: Medicare levy surcharge ({why})")
-                lines.append(("Medicare levy surcharge (screen)", why, None, "-", src_s["url"]))
+        # 7a. Medicare levy surcharge (single, no dependants)
+        sp = p.get("medicare_levy_surcharge")
+        if not sp:
+            raise ParamError("Rates file has no medicare_levy_surcharge block")
+        src_s = check_source(sp, "Medicare levy surcharge")
+        state, why, mls = surcharge(med, sp, exemption, ti, low, days_in_income_year(p["income_year"]))
+        if state not in RESOLVED_STATES:
+            blockers.append(f"Component unresolved: Medicare levy surcharge ({why})")
+        lines.append(("Medicare levy surcharge", f"{state}: {why}", mls, sp.get("result_rounding") if mls is not None else "-", src_s["url"]))
 
         # 7b. Other components
         for name, state in (c.get("other_components") or {}).items():
@@ -212,7 +277,7 @@ def main():
         sys.exit(2)
 
     complete = not blockers
-    liability = net_tax + levy
+    liability = net_tax + levy + (mls or Decimal("0"))
     result = {
         "case_reference": c.get("case_reference"),
         "income_year": p["income_year"],
@@ -238,7 +303,7 @@ def main():
     for l in result["lines"]:
         r = "" if l["result"] is None else money(Decimal(l["result"]))
         print(f"| {l['line']} | {l['formula']} | {r} | {l['rounding']} | {l['source']} |")
-    print(f"\nSubtotal (tax after LITO + Medicare levy): {money(liability)}")
+    print(f"\nSubtotal (tax after LITO + Medicare levy + any surcharge calculated): {money(liability)}")
     print(f"PAYG withheld: {money(payg)}")
     if complete:
         diff = payg - liability

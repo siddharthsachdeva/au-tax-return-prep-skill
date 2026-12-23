@@ -40,9 +40,20 @@
     "result_rounding": null,
     "source": {"title": null, "url": null, "section": null, "accessed": null}
   },
-  "medicare_levy_surcharge_screen": {
-    "_note": "Screening only; v1 does not calculate the surcharge. Single, no dependants: if the client held appropriate private hospital cover for the whole year, or income for MLS purposes is at or below single_base_threshold, the surcharge is verified not applicable. Otherwise the script flags it as unresolved. Family or part-year cover cases are always flagged.",
-    "single_base_threshold": null,
-    "source": {"title": null, "url": null, "section": null, "accessed": null}
+  "medicare_levy_surcharge": {
+    "_note": "Single, no dependants. 'above' is the income over which 'rate' applies, in ascending order. The tier is set by income for surcharge purposes (taxable income + reportable fringe benefits + reportable super contributions + other listed items); the rate applies to taxable income + reportable fringe benefits, for the days without appropriate hospital cover.",
+    "single_tiers": [
+      {
+        "above": null,
+        "rate": null
+      }
+    ],
+    "result_rounding": null,
+    "source": {
+      "title": null,
+      "url": null,
+      "section": null,
+      "accessed": null
+    }
   }
 }

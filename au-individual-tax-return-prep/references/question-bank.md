@@ -65,11 +65,28 @@ B. Read and draft, only in the private workpapers folder I'll specify
 C. Not sure
 D. Write my own answer: ______
 
-**Medicare / private health / study loan** (ask only when needed)
+**Medicare entitlement** (settles the Medicare levy)
+Q: Was the client entitled to Medicare for the whole income year? *(Citizenship or permanent residency isn't needed for this.)*
+A. Yes, for the whole year
+B. No, for the whole year, and they have a Medicare Entitlement Statement
+C. No, or only for part of the year, and there is no statement yet
+D. Not sure
+E. Write my own answer: ______
+*(For B, ask for the statement with identifiers masked, and for the agent's approval of the exemption.)*
+
+**Spouse and dependants** (changes the levy exemption and the surcharge)
+Q: Did the client have a spouse or any dependants at any time during the year?
+A. No, neither at any time
+B. Yes, for the whole year
+C. Yes, for part of the year
+D. Not sure
+E. Write my own answer: ______
+
+**Private hospital cover / study loan** (ask only when needed: cover matters when income for surcharge purposes could be over the year's threshold)
 Q: Did the client hold an appropriate level of private patient hospital cover for the whole year?
 A. Yes, for the whole year
-B. For part of the year
-C. No
+B. For part of the year (please give the number of days without cover)
+C. No, or extras-only cover
 D. Not sure
 E. Write my own answer: ______
 

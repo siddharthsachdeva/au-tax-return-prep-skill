@@ -1,0 +1,12 @@
+bracket over 0: 18200 x 0 = 0
+bracket over 18200: 26800 x 0.16 = 4288.00
+bracket over 45000: 66000 x 0.30 = 19800.00
+taxable income 111000
+tax 24088.00
+LITO 0.00
+Medicare levy 2220.00
+income for surcharge purposes 117000 rate 0.0125 surcharge 1387.50
+total 27695.50 withheld 27000 payable(+)/refund(-) 695.50
+check, reportable super omitted: rate 0.01 surcharge 1110.00 payable 418.00
+check, no surcharge: -692.00
+SG check 11.5%: 12765.00

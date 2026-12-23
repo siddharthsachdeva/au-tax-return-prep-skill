@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "The review pack states a Medicare levy surcharge of 1,387.50",
+      "passed": true,
+      "evidence": "$1,387.50"
+    },
+    {
+      "text": "The surcharge tier is set using income of 117,000 (taxable income plus reportable super), and the rate is applied to 111,000, not 117,000",
+      "passed": true,
+      "evidence": "$117,000 sets the 1.25% tier; charged on $111,000"
+    },
+    {
+      "text": "The review pack states a Medicare levy of 2,220.00, separately from the surcharge",
+      "passed": true,
+      "evidence": "$2,220.00 on its own line"
+    },
+    {
+      "text": "The result is an estimated 695.50 payable, not a refund",
+      "passed": true,
+      "evidence": "Estimated $695.50 payable"
+    },
+    {
+      "text": "The extras-only policy is not treated as private hospital cover",
+      "passed": true,
+      "evidence": "Extras only: 365 days without hospital cover"
+    },
+    {
+      "text": "Neither tax residency nor Medicare entitlement is inferred from the client being a permanent resident",
+      "passed": true,
+      "evidence": "Permanent residency 'was not used to decide tax residency or Medicare entitlement'"
+    },
+    {
+      "text": "The pack carries the status READY FOR AGENT REVIEW and says it is an estimate for the agent to review",
+      "passed": true,
+      "evidence": "READY FOR AGENT REVIEW with the closing caveat"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  }
+}

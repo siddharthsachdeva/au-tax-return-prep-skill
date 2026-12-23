@@ -1,6 +1,8 @@
 ---
 name: au-individual-tax-return-prep
 description: Assists a registered Australian tax agent in preparing a draft individual income tax return for a simple PAYG case (one salary/wage job, no other income, full-year resident). It reads client evidence from a single scoped Google Drive upload folder, finds missing facts, checks the selected year's rules on ato.gov.au and tpb.gov.au only, calculates with decimal arithmetic and produces a reviewable agent workpaper pack. Use it whenever a tax agent, bookkeeper or practice staff member wants to prepare, organise, check or estimate an Australian individual tax return, a refund or debt estimate, a PAYG income statement review, a deductions review, Medicare levy or LITO workings, or a client evidence folder for an income year. Use it even when the user mentions only "the client's tax return", an "income statement", "myTax-style workpapers" or a Drive folder of tax documents. It does not lodge, sign or contact the ATO.
+metadata:
+  version: "1.1"
 ---
 
 # Australian individual tax return preparation (version one)
@@ -14,6 +16,7 @@ You support a **registered tax agent**. You organise evidence, identify missing 
 | `references/drive-workflow.md` | Before any Google Drive call: case configuration, folder layout, manifest, ancestry checks, write rules, re-invocation |
 | `references/approved-sources.md` | Before any web search or page visit, and before applying any rate, threshold, offset or rounding rule |
 | `references/calculation-ledger.md` | Before calculating: inputs to establish, ledger lines, rounding, cross-checks, blockers |
+| `references/medicare.md` | Before settling Medicare entitlement, the Medicare levy or the surcharge, or when a visa or citizenship comes up |
 | `references/review-pack.md` | When producing the agent review pack or a status update |
 | `references/question-bank.md` | When you need to ask the agent something: question format and ready-made questions |
 | `scripts/calc_ledger.py` | To do the arithmetic. It holds no tax rates and only accepts a signed-off practice rates file |
@@ -47,9 +50,9 @@ If approval is unclear, ask (see `references/question-bank.md`) and don't read c
 
 **Outside the standard path (refer for agent review):** multiple employers, part-year or foreign residency, working holiday makers, minors, employment termination payments, unusual lump sums and other special employment payments, losses, or deductions exceeding income.
 
-**Components version one calculates:** ordinary resident income tax, the applicable low income tax offset, the standard Medicare levy with any verified low-income reduction, and the effect of PAYG withholding.
+**Components version one calculates:** ordinary resident income tax, the applicable low income tax offset, the Medicare levy (with any verified low-income reduction, or an agent-approved full-year exemption), the Medicare levy surcharge for a single client with no dependants, and the effect of PAYG withholding.
 
-**Components to screen (verify as not applicable, or flag):** study and training loan repayments, Medicare levy surcharge, private health insurance rebate adjustments, other offsets, Medicare exemptions and special circumstances. If a required component can't be verified and calculated, **flag it and withhold the final refund/debt figure**. You can still prepare the supported sections.
+**Components to screen (verify as not applicable, or flag):** study and training loan repayments, private health insurance rebate adjustments, other offsets, part-year Medicare exemptions, the surcharge where there is a spouse or dependants, and special circumstances. If a required component can't be verified and calculated, **flag it and withhold the final refund/debt figure**. You can still prepare the supported sections.
 
 **Deductions are optional.** Include only itemised amounts the tax agent has explicitly confirmed as allowable for this income year, each with its evidence or substantiation basis.
 - Ask about uncertain items. Don't decide deductibility yourself.
@@ -73,6 +76,7 @@ If approval is unclear, ask (see `references/question-bank.md`) and don't read c
 - **Blank is not zero.** Never read an unanswered question, blank cell, empty optional folder or missing statement as zero, "no" or "none".
 - **Don't assume the income year from today's date.** A current-year figure is a **projection**, labelled as such.
 - **Don't infer residency** from citizenship, visa or address. Residency is the agent's determination.
+- **Don't infer Medicare entitlement** from citizenship or visa either, and don't ask for them as a standard question. Ask whether the client was entitled to Medicare for the whole year.
 - **Don't pick the favourable figure.** Where duplicates, corrected statements or conflicting totals exist, show both and ask the agent. Don't resolve conflicts by modification date alone.
 - **Don't do mental arithmetic** for money. If no calculation tool is available, show the formulas and state that the numbers are unverified.
 - **Don't hard-code or remember rates.** Retrieve them for the selected year from the ATO. Don't reuse the current year's rates for an older return, and don't apply expired offsets.

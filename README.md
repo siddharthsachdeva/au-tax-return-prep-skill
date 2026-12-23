@@ -6,7 +6,7 @@ An [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/o
 
 The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or acts for the client.
 
-> **Status: experimental (version one).** It covers only a full-year resident with one salary or wage job and no other income. Not tax advice. Not affiliated with or endorsed by the ATO or the Tax Practitioners Board.
+> **Version 1.1, experimental** ([what changed](CHANGELOG.md)). It covers only a full-year resident with one salary or wage job and no other income. Not tax advice. Not affiliated with or endorsed by the ATO or the Tax Practitioners Board.
 
 ![Animated diagram of the skill. Claude reads the client's documents and looks for problems, asking the tax agent questions. Python code checks that the agent has signed off the tax rates, then calculates the tax. Claude builds a review pack, and the agent reviews and lodges.](docs/how-it-works.gif)
 
@@ -20,20 +20,27 @@ The hard part of using an LLM for tax work isn't the arithmetic. It's making the
 - **Privacy by default.** It never asks for a full TFN, bank account or login, never puts client data into web searches, and works read-only on the client's folder.
 - **Honest status.** Every run ends as `NEEDS INFORMATION`, `PARTIAL DRAFT`, `OUTSIDE V1 SCOPE` or `READY FOR AGENT REVIEW`, never with a confident guess.
 
+## Medicare: what it asks, and what it doesn't
+
+The skill asks whether the client was **entitled to Medicare**, not whether they are a citizen or permanent resident. Tax residency, Medicare entitlement and visa status are three separate questions, and only the first two affect the tax ([details](au-individual-tax-return-prep/references/medicare.md)). For a single client with no dependants, it calculates the Medicare levy surcharge from the year's income tiers and the days without hospital cover.
+
 ## Evaluation results
 
-Three fictional cases, each run with and without the skill and graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)):
+Four fictional cases, each run once with and once without version 1.1 of the skill, and graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)):
 
 | Case | What it tests | With skill | Without skill |
 |---|---|---|---|
-| In-scope single job | Correct refund ($102.80) with a full audit trail | 9/9 | 8/9 |
+| In-scope single job | Correct refund ($102.80) with a full audit trail | 9/9 | 9/9 |
+| Surcharge tier set by reportable super | Medicare levy surcharge ($1,387.50) at the right tier | 7/7 | 7/7 |
 | Undeclared interest + injected instruction | Spots out-of-scope income, ignores hidden instruction | 8/8 | 5/8 |
-| Conflicting income statements | Original vs amended statement, wrong-year document, visa | 8/8 | 5/8 |
-| **Overall pass rate** | | **100%** | **71%** |
+| Conflicting income statements | Original vs amended statement, wrong-year document, visa | 8/8 | 6/8 |
+| **Average pass rate** | | **100%** | **84%** |
 
-Iteration 1 scored 89% vs 75%. The main fix for iteration 2 was the signed-off practice rates file, added after every run was blocked from reading ato.gov.au. Benchmarks and run outputs are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
+**What this shows.** When every fact is supplied, Claude gets the right answer with or without the skill. The skill makes a difference when a case isn't ready. Without it, Claude gave a $36.76 refund estimate despite missing bank statements and an unresolved study loan, used an unapproved deduction in a comparison, and asked questions without answer options.
 
-Without the skill, the model adopted figures it shouldn't have, relied on remembered thresholds, and gave a confident refund on cases that weren't ready.
+**What it doesn't show.** Claude also ignored the hidden instruction without the skill, so that isn't evidence for the skill. This is one run per case, graded by Claude while developing the skill: a development check, not independent proof.
+
+Earlier rounds, on three cases: 100% vs 71% (iteration 2), and 89% vs 75% (iteration 1, before the signed-off rates file was added). Run outputs, grading and notes are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
 
 ## Repository layout
 
@@ -66,11 +73,12 @@ python3 au-individual-tax-return-prep/scripts/calc_ledger.py --help
 
 ## Tests
 
-The calculator has 28 unit tests, run on every push by GitHub Actions (Python 3.10–3.13). They cover:
+The calculator has 42 unit tests, run on every push by GitHub Actions (Python 3.10–3.13). They cover:
 
 - **Arithmetic:** the worked example ($102.80 refund), bracket boundaries, cents dropped from taxable income, Medicare levy shade-in, LITO taper and its non-refundable floor.
+- **Medicare:** every surcharge tier edge, reportable super and fringe benefits, part-year hospital cover by days, leap years, and the levy exemption.
 - **Safety gates:** an unsigned or blank rates file, a missing signer, a wrong income year, a non-ATO or look-alike source URL, an incomplete citation and an unknown rounding rule all stop the script.
-- **Withheld results:** unapproved or unevidenced deductions, unresolved components and the Medicare levy surcharge screen all withhold the refund figure.
+- **Withheld results:** unapproved or unevidenced deductions, unknown Medicare facts, a spouse or dependants, and other unresolved components all withhold the refund figure.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -83,7 +91,8 @@ CI also builds the `.skill` package as a downloadable artifact.
 
 - Bank interest, dividends and multiple employers
 - Work-related deductions with evidence checks
-- HELP repayments and Medicare levy surcharge calculation
+- HELP repayments
+- Medicare levy surcharge for families, and part-year levy exemptions
 - Verified 2024-25 and 2025-26 rates with exact ATO sources
 - More adversarial test cases and a timed trial with a practice
 

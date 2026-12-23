@@ -80,13 +80,13 @@ text(g,52,by+43,'Guardrails on every step',28,INK,'h',700);
   const y=by+87+i*39,q=lit([12.8+i*.4]);el('path',{d:`M54 ${y-9}l7 8l14 -17`,fill:'none',stroke:HUMAN,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},q);text(q,88,y,s,25,SOFT)});
 g=card([14.6],674,by,378,bh,LINE);
 text(g,697,by+43,'Tested, not just prompted',27,INK,'h',700);
-text(g,697,by+105,'100%',50,HUMAN,'h',700);text(g,838,by+84,'of checks passed',24,SOFT);text(g,838,by+114,'(71% without it)',24,SOFT);
-text(g,697,by+157,'3 made-up cases, 1 run each',24,SOFT);text(g,697,by+198,'+ 28 calculator unit tests',24,SOFT);
+text(g,697,by+105,'100%',50,HUMAN,'h',700);text(g,838,by+84,'of checks passed',24,SOFT);text(g,838,by+114,'(84% without it)',24,SOFT);
+text(g,697,by+157,'4 made-up cases, 1 run each',24,SOFT);text(g,697,by+198,'+ 42 calculator unit tests',24,SOFT);
 
 // Footer
 text(svg,540,1288,'github.com/siddharthsachdeva/au-tax-return-prep-skill',26,INK,'m',500,'middle');
 const f=text(svg,540,1325,'',23,SOFT,'b',400,'middle');
-el('tspan',{fill:HUMAN,class:'m'},f,'isiddharth.me');el('tspan',{},f,'  ·  Experimental v1: one job, no other income. Not tax advice.');
+el('tspan',{fill:HUMAN,class:'m'},f,'isiddharth.me');el('tspan',{},f,'  ·  Experimental v1.1: one job, no other income. Not tax advice.');
 
 window.DURATION=17.4;
 window.render=t=>anims.forEach(a=>a(t));

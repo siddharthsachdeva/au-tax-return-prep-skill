@@ -1,0 +1,1 @@
+tax 24088.0 | LITO 0 | levy 2220.0 | surcharge income 117000.0 rate 0.0125 surcharge 1387.5 | subtotal 27695.5

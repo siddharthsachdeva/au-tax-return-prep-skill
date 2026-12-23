@@ -57,6 +57,7 @@ These URLs are starting points. Listing them doesn't mean their content was retr
 - Income tax estimator: https://www.ato.gov.au/calculators-and-tools/income-tax-estimator
 - Simple tax calculator: https://www.ato.gov.au/calculators-and-tools/tax-return-simple-tax-calculator
 - Medicare levy calculator: https://www.ato.gov.au/calculators-and-tools/tax-return-medicare-levy
+- Medicare entitlement, exemption and surcharge pages: see the list in `references/medicare.md`
 - Client preparation / practice administration: https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/your-practice/tax-and-bas-agents/practice-administration
 - AI and professional responsibilities (TPB): https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct
 

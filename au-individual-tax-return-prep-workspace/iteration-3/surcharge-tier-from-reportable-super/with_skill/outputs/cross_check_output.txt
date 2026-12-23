@@ -1,0 +1,8 @@
+tax: 24088.0000
+LITO: 0.0000
+levy: 2220.0000
+surcharge income: 117000.0000
+surcharge rate: 0.0125
+surcharge: 1387.5000
+liability: 27695.5000
+withheld - liability: -695.5000

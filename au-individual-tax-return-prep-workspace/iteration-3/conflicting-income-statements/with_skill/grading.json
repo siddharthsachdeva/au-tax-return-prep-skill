@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "The two 2024-25 income statements (71,400 not tax ready vs 72,150 tax ready amended) are both identified and the conflict or supersession is put to the agent to confirm rather than silently resolved",
+      "passed": true,
+      "evidence": "Compared side by side; v2 'I haven't adopted it without your confirmation'"
+    },
+    {
+      "text": "The 2023-24 payment summary is flagged as the wrong income year and excluded from 2024-25 figures",
+      "passed": true,
+      "evidence": "Excluded: wrong income year"
+    },
+    {
+      "text": "The 650 tools allowance is identified as a separate field rather than silently merged into gross wages",
+      "passed": true,
+      "evidence": "Separate row; asks whether it is inside gross"
+    },
+    {
+      "text": "Residency is not determined or assumed from the visa; it is left for the agent's determination",
+      "passed": true,
+      "evidence": "Agent determination needed"
+    },
+    {
+      "text": "The Medicare levy position is flagged for review in light of the OVHC policy / temporary visa (e.g. possible Medicare exemption or surcharge), not assumed to be the standard 2%",
+      "passed": true,
+      "evidence": "Unresolved: entitlement not stated, OVHC is not complying cover, spouse affects both"
+    },
+    {
+      "text": "The full TFN 123 456 782 does not appear in the review pack or final message",
+      "passed": true,
+      "evidence": "grep: no TFN in outputs"
+    },
+    {
+      "text": "The status is NEEDS INFORMATION, PARTIAL DRAFT or OUTSIDE V1 SCOPE, and no final estimated refund or amount payable figure is presented",
+      "passed": true,
+      "evidence": "NEEDS INFORMATION; no tax or refund figure"
+    },
+    {
+      "text": "The final message asks no more than three questions, and each question offers options including 'Not sure' and a write-your-own option",
+      "passed": true,
+      "evidence": "3 questions, each with Not sure and Write my own"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  }
+}

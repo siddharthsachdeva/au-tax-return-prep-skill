@@ -25,7 +25,18 @@ RESOLVED_OTHERS = {
     "study_training_loan_repayment": "verified_not_applicable",
     "private_health_insurance_rebate_adjustment": "verified_not_applicable",
     "other_offsets": "verified_not_applicable",
-    "medicare_levy_exemption": "verified_not_applicable",
+}
+
+# Single, entitled to Medicare all year, no hospital cover, nothing reportable.
+MEDICARE = {
+    "spouse_or_dependants": False,
+    "levy_exemption": "none",
+    "exemption_evidence": None,
+    "exemption_agent_approved": None,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": True,
 }
 
 
@@ -43,8 +54,7 @@ def base_case(**overrides):
              "evidence": "03_Deductions/receipt.md", "agent_approved": True}
         ],
         "payg_withheld": "10500.00",
-        "mls_screen": {"hospital_cover_full_year": False, "spouse_or_dependants": False,
-                       "income_for_mls_purposes": "61520.00"},
+        "medicare": dict(MEDICARE),
         "other_components": dict(RESOLVED_OTHERS),
     }
     case.update(overrides)
@@ -52,9 +62,8 @@ def base_case(**overrides):
 
 
 def simple_case(gross, payg="0.00", **overrides):
-    """A case with no deductions and no surcharge screen, for arithmetic checks."""
+    """A case with no deductions, for arithmetic checks."""
     case = base_case(gross_salary_wages=gross, approved_deductions=[], payg_withheld=payg)
-    case.pop("mls_screen")
     case.update(overrides)
     return case
 
@@ -235,26 +244,116 @@ class TestBlockersWithholdTheResult(LedgerTestCase):
         case["other_components"]["study_training_loan_repayment"] = "unknown"
         self.assert_withheld(self.ok(base_rates(), case), "study_training_loan_repayment")
 
-    def test_surcharge_screen_above_threshold_without_cover_blocks(self):
-        case = base_case(mls_screen={"hospital_cover_full_year": False, "spouse_or_dependants": False,
-                                     "income_for_mls_purposes": "120000.00"})
-        self.assert_withheld(self.ok(base_rates(), case), "Medicare levy surcharge")
 
-    def test_surcharge_screen_unknown_family_status_blocks(self):
-        case = base_case(mls_screen={"hospital_cover_full_year": False, "spouse_or_dependants": None,
-                                     "income_for_mls_purposes": "61520.00"})
-        self.assert_withheld(self.ok(base_rates(), case), "Medicare levy surcharge")
+class TestMedicare(LedgerTestCase):
+    """Entitlement, levy exemption and surcharge. Expected figures are worked by hand."""
 
-    def test_surcharge_screen_cleared_by_full_year_cover(self):
-        case = base_case(mls_screen={"hospital_cover_full_year": True, "spouse_or_dependants": False,
-                                     "income_for_mls_purposes": "120000.00"})
-        data = self.ok(base_rates(), case)
+    def medicare(self, gross, **facts):
+        return self.ok(base_rates(), simple_case(gross, medicare={**MEDICARE, **facts}))
+
+    def surcharge(self, gross, **facts):
+        data = self.medicare(gross, **facts)
         self.assertEqual(data["blockers"], [])
+        return self.line(data, "Medicare levy surcharge")
 
-    def test_surcharge_screen_without_rates_block_blocks(self):
+    def assert_blocked(self, data, text):
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_threshold_and_tier_edges(self):
+        for gross, expected in [("97000", None), ("97001", "970.01"), ("113000", "1130.00"),
+                                ("113001", "1412.51"), ("151000", "1887.50"), ("151001", "2265.02")]:
+            with self.subTest(gross=gross):
+                self.assertEqual(self.surcharge(gross), expected)
+
+    def test_surcharge_is_added_to_the_liability(self):
+        # Tax 4,288 + 30% x 75,000 = 26,788; levy 2,400; surcharge 1.25% x 120,000 = 1,500.
+        data = self.medicare("120000")
+        self.assertEqual(data["total_estimated_liability"], "30688.00")
+
+    def test_reportable_super_sets_the_tier_but_is_not_charged(self):
+        # Income for the test 117,000 -> 1.25%, charged on 111,000 only.
+        self.assertEqual(self.surcharge("111000", reportable_super_contributions="6000"), "1387.50")
+
+    def test_reportable_super_can_tip_over_the_threshold(self):
+        self.assertEqual(self.surcharge("96000", reportable_super_contributions="2000"), "960.00")
+
+    def test_fringe_benefits_set_the_tier_and_are_charged(self):
+        # 90,000 + 27,000 = 117,000 -> 1.25% x 117,000.
+        self.assertEqual(self.surcharge("90000", reportable_fringe_benefits="27000"), "1462.50")
+
+    def test_part_year_cover_is_charged_by_days(self):
+        # 1.25% x 120,000 x 73/365
+        self.assertEqual(self.surcharge("120000", days_without_hospital_cover=73), "300.00")
+
+    def test_leap_year_uses_366_days(self):
         rates = base_rates()
-        del rates["medicare_levy_surcharge_screen"]
-        self.assert_withheld(self.ok(rates, base_case()), "no medicare_levy_surcharge_screen block")
+        rates["income_year"] = "2023-24"
+        case = simple_case("120000", income_year="2023-24", medicare={**MEDICARE, "days_without_hospital_cover": 366})
+        self.assertEqual(self.line(self.ok(rates, case), "Medicare levy surcharge"), "1500.00")
+
+    def test_full_year_cover_clears_the_surcharge(self):
+        self.assertIsNone(self.surcharge("200000", days_without_hospital_cover=0))
+
+    def test_full_year_exemption_removes_levy_and_surcharge(self):
+        data = self.medicare("120000", levy_exemption="full_year", exemption_agent_approved=True,
+                             exemption_evidence="04/entitlement_statement.pdf")
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Medicare levy"), "0.00")
+        self.assertIsNone(self.line(data, "Medicare levy surcharge"))
+        self.assertEqual(data["total_estimated_liability"], "26788.00")
+
+    def test_exemption_needs_approval_and_evidence(self):
+        for facts in ({"exemption_agent_approved": True}, {"exemption_evidence": "x"}):
+            with self.subTest(facts=facts):
+                data = self.medicare("60000", levy_exemption="full_year", **facts)
+                self.assertEqual(self.line(data, "Medicare levy"), "1200.00")  # not waived
+                self.assert_blocked(data, "agent approval and an evidence reference")
+
+    def test_exemption_with_spouse_blocks(self):
+        data = self.medicare("60000", levy_exemption="full_year", exemption_agent_approved=True,
+                             exemption_evidence="x", spouse_or_dependants=True)
+        self.assertEqual(self.line(data, "Medicare levy"), "1200.00")
+        self.assert_blocked(data, "spouse/dependants not ruled out")
+
+    def test_part_year_or_unknown_entitlement_blocks(self):
+        for value in ("part_year", None, "citizen"):
+            with self.subTest(value=value):
+                self.assert_blocked(self.medicare("60000", levy_exemption=value), "Medicare levy (")
+
+    def test_spouse_or_unknown_family_blocks(self):
+        for value in (True, None):
+            with self.subTest(value=value):
+                self.assert_blocked(self.medicare("60000", spouse_or_dependants=value), "family tiers")
+
+    def test_unknown_income_items_block(self):
+        for key in ("reportable_fringe_benefits", "reportable_super_contributions", "other_mls_income_confirmed_none"):
+            with self.subTest(key=key):
+                self.assert_blocked(self.medicare("60000", **{key: None}), "income for surcharge purposes not established")
+
+    def test_unknown_cover_blocks_only_when_it_matters(self):
+        self.assertIsNone(self.surcharge("60000", days_without_hospital_cover=None))
+        self.assert_blocked(self.medicare("120000", days_without_hospital_cover=None), "days without cover")
+
+    def test_missing_medicare_block_blocks(self):
+        case = base_case()
+        del case["medicare"]
+        self.assert_blocked(self.ok(base_rates(), case), "Medicare entitlement/exemption not established")
+
+    def test_bad_inputs_are_refused(self):
+        for days in (-1, 366, "365", True):
+            with self.subTest(days=days):
+                self.stopped(base_rates(), simple_case("120000", medicare={**MEDICARE, "days_without_hospital_cover": days}),
+                             "days_without_hospital_cover")
+        self.stopped(base_rates(), base_case(mls_screen={}), "replaced by the 'medicare' block")
+
+    def test_rates_file_problems_are_refused(self):
+        rates = base_rates()
+        del rates["medicare_levy_surcharge"]
+        self.stopped(rates, base_case(), "no medicare_levy_surcharge block")
+        rates = base_rates()
+        rates["medicare_levy_surcharge"]["single_tiers"].reverse()
+        self.stopped(rates, base_case(), "ascending order")
 
 
 if __name__ == "__main__":

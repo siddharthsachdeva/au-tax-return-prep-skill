@@ -1,0 +1,1 @@
+First attempt at this case (v1.1). Superseded: the client had extras cover, and the request didn't say whether a private health insurance rebate adjustment applied, so a final figure couldn't properly be given. With the skill, the run withheld it. The request now settles the rebate, and both runs were repeated.

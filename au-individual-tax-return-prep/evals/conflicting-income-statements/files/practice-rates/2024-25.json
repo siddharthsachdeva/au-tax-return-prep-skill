@@ -83,12 +83,27 @@
       "accessed": "2026-12-21"
     }
   },
-  "medicare_levy_surcharge_screen": {
-    "single_base_threshold": "97000",
+  "medicare_levy_surcharge": {
+    "_note": "Single, no dependants. 'above' is the income over which 'rate' applies, in ascending order. The tier is set by income for surcharge purposes (taxable income + reportable fringe benefits + reportable super contributions + other listed items); the rate applies to taxable income + reportable fringe benefits, for the days without appropriate hospital cover.",
+    "single_tiers": [
+      {
+        "above": "97000",
+        "rate": "0.01"
+      },
+      {
+        "above": "113000",
+        "rate": "0.0125"
+      },
+      {
+        "above": "151000",
+        "rate": "0.015"
+      }
+    ],
+    "result_rounding": "half_up_cent",
     "source": {
       "title": "Medicare levy surcharge income, thresholds and rates",
-      "url": "https://www.ato.gov.au/",
-      "section": "2024-25 base tier, singles",
+      "url": "https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy-surcharge/medicare-levy-surcharge-income-thresholds-and-rates",
+      "section": "2024-25, singles",
       "accessed": "2026-12-21"
     }
   }
