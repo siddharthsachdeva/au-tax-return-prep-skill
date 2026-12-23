@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/siddharthsachdeva/au-tax-return-prep-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/siddharthsachdeva/au-tax-return-prep-skill/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-An [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) that helps a **registered Australian tax agent** prepare draft workpapers for a simple individual income tax return. It reads client evidence from a scoped Google Drive folder, finds what is missing or contradictory, asks the client focused questions, calculates with an auditable decimal ledger and produces a review pack for the agent.
+An [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) that helps a **registered Australian tax agent** prepare draft workpapers for a simple individual income tax return. It reads client evidence from a scoped Google Drive folder, finds what is missing or contradictory, asks the agent focused questions, calculates with an auditable decimal ledger and produces a review pack for the agent.
 
 The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or acts for the client.
 
@@ -55,11 +55,13 @@ au-individual-tax-return-prep/        the skill
 au-individual-tax-return-prep-workspace/   eval runs, grading and benchmarks
 tests/                                unit tests for the calculator
 scripts/validate_skill.py             checks SKILL.md and the skill's files
+CHANGELOG.md                          what changed in each version
 docs/                                 the diagram above and the script that renders it
 ```
 
 ## Install
 
+- **Agensi:** get it free from the [Agensi listing](https://agensi.io/skills/australian-individual-tax-return-prep-for-tax-agents).
 - **Claude Code:** copy `au-individual-tax-return-prep/` into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project).
 - **Claude apps:** download the `.skill` file from the [Releases](../../releases) page and upload it under Settings → Capabilities (code execution must be on).
 
