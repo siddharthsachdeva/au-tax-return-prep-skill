@@ -26,6 +26,7 @@ List each scope condition (every employer accounted for, no other income except 
 
 - With more than one employer: a line for each statement showing payer, period, gross, tax withheld, reportable amounts and final status, plus the totals.
 - With a study loan: the repayment income and what went into it, the year's method (whole income, or only the part above the threshold), and the balance with its evidence.
+- With a working-from-home claim: the hours, how they were recorded, the rate, and any separate claim left out because the rate covers it.
 - With bank interest: a line for each account showing the whole-account interest, the client's share and who confirmed it, TFN tax withheld, and the pre-fill comparison (or that pre-fill wasn't supplied).
 
 ### When the result is withheld

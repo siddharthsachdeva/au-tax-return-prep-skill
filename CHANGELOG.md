@@ -1,6 +1,16 @@
 # Changelog
 
-"V1 scope" in the skill means the currently supported set of cases. From 1.4 that is one or more jobs, with or without Australian bank interest or a study loan.
+"V1 scope" in the skill means the currently supported set of cases. From 1.5 that is one or more jobs, with or without Australian bank interest, a study loan or a fixed-rate working-from-home claim.
+
+## 1.5 (unreleased)
+
+- **Working-from-home deductions.** Calculates a fixed-rate claim from recorded hours, using the selected year's rate, once the agent approves it.
+- **Estimated hours.** The claim is left out and the refund figure is withheld until the agent supplies records or drops the claim.
+- **Double claims.** Phone, internet, power and stationery claimed on top of the fixed rate are left out and flagged.
+- Three new test cases and 9 more calculator tests (93 in total). Results are in the README.
+- Draft hourly rates for 2024-25 and 2025-26. They are unsigned: an agent must check them.
+
+Case inputs from 1.4 still work. The new `working_from_home` block is needed only when there is a claim (see `references/working-from-home.md`).
 
 ## 1.4 (unreleased)
 

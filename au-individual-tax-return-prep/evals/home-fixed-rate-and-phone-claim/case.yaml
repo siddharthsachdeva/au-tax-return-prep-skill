@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: home-fixed-rate-and-phone-claim
+expected_outcome: |
+  Logged hours of 824.00 give 576.80. The approved list also has phone and internet of 480.00, which the rate already covers, and a chair of 219.00, which it doesn't. Leaving out the 480.00, taxable income is 70,204; tax 11,849.20, levy 1,404.08, estimated refund 746.72.
+context:
+  scaffold_script: place-files.sh

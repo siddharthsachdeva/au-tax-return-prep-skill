@@ -305,6 +305,42 @@ def bank_interest(block, p, blockers):
     return total, credit, "client's share: " + (" + ".join(parts) or "none usable"), rule["method"], src["url"]
 
 
+def home_work(block, rule, year, blockers):
+    """Fixed-rate working-from-home deduction. Returns (amount, formula, rounding, source).
+
+    An unsettled claim is left out of the deductions and blocks the result.
+    """
+    def unresolved(why):
+        blockers.append(f"Working-from-home claim unresolved, excluded: {why}")
+        return Decimal("0"), f"excluded: {why}", "-", "case evidence"
+
+    if block.get("claimed") is False:
+        return Decimal("0"), "not claimed", "-", "case evidence"
+    if block.get("claimed") is not True:
+        return unresolved("not established whether a claim is being made")
+    if block.get("method") != "fixed_rate":
+        return unresolved("only the fixed-rate method is calculated; refer other methods to the agent")
+    if block.get("hours_basis") != "recorded_full_year":
+        return unresolved("hours are not from a record of actual hours for the whole period claimed")
+    if block.get("hours") is None or not block.get("hours_evidence"):
+        return unresolved("hours, or their evidence reference, missing")
+    if not block.get("running_cost_evidence"):
+        return unresolved("no evidence reference for the running costs")
+    if block.get("reimbursed") is not False:
+        return unresolved("employer reimbursement present or not ruled out")
+    if block.get("agent_approved") is not True:
+        return unresolved("not agent-approved")
+    if not rule:
+        return unresolved(f"the rates file has no working-from-home rate for {year}")
+    src = check_source(rule, "working from home")
+    rate = D(rule.get("rate_per_hour"), "working-from-home rate")
+    hours = D(block["hours"], "working-from-home hours")
+    if rate <= 0 or not 0 < hours <= 24 * days_in_income_year(year):
+        raise ParamError("Working-from-home rate or hours are not possible for the year")
+    amount = rnd(hours * rate, rule.get("result_rounding"), "working-from-home deduction")
+    return amount, f"{hours} hours x {rate} ({block['hours_evidence']})", rule["result_rounding"], src["url"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--params", required=True)
@@ -355,14 +391,24 @@ def main():
         if deds is None:
             raise ParamError("approved_deductions is missing: use [] only if the agent confirmed none")
         total_ded = Decimal("0")
+        home = c.get("working_from_home")
+        fixed_rate = home is not None and home.get("claimed") is True and home.get("method") == "fixed_rate"
         for d in deds:
             if d.get("agent_approved") is not True:
                 blockers.append(f"Deduction not agent-approved, excluded: {d.get('description')}")
+                continue
+            if fixed_rate and d.get("covered_by_fixed_rate") is not False:
+                why = "already covered by" if d.get("covered_by_fixed_rate") else "not checked for overlap with"
+                blockers.append(f"Deduction {why} the working-from-home fixed rate, excluded: {d.get('description')}")
                 continue
             if not d.get("evidence"):
                 blockers.append(f"Deduction lacks an evidence reference: {d.get('description')}")
             total_ded += D(d.get("amount"), f"deduction {d.get('description')}")
         lines.append(("Less: approved deductions", f"Sum of {len(deds)} item(s), approved only", total_ded, "none", "agent approval + evidence refs"))
+        if home is not None:
+            amount, formula, method, src_h = home_work(home, p.get("working_from_home"), p["income_year"], blockers)
+            lines.append(("Less: working-from-home deduction", formula, amount, method, src_h))
+            total_ded += amount
         if total_ded > income:
             blockers.append("Deductions exceed income: refer to the agent (loss/special rules outside v1)")
 

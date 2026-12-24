@@ -122,5 +122,16 @@
       "section": null,
       "accessed": null
     }
+  },
+  "working_from_home": {
+    "_note": "Fixed-rate method only.",
+    "rate_per_hour": null,
+    "result_rounding": null,
+    "source": {
+      "title": null,
+      "url": null,
+      "section": null,
+      "accessed": null
+    }
   }
 }
