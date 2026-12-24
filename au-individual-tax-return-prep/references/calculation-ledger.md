@@ -10,7 +10,7 @@ Pause dependent calculations until each input is either established or explicitl
 4. From the **final income statement or PAYG payment summary**: gross taxable salary/wages and PAYG tax withheld. Check the document's year, its final/corrected status and, where applicable, its "tax ready" status.
    - **Bank interest** (`references/interest.md`): every account, the client's share, and any TFN tax withheld.
 5. **Separate fields** for allowances, reportable fringe benefits, reportable employer super contributions and unusual payments. Identify each one; don't add them blindly to gross wages. Keep ordinary employer super separate from taxable salary.
-6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant.
+6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant. For working from home, see `references/working-from-home.md`.
 7. **Medicare and related facts** (`references/medicare.md`): entitlement or exemption, spouse/dependants, days without hospital cover, reportable fringe benefits and super, and study loans (`references/study-loans.md`), as needed to settle every applicable component. A simple case doesn't make these irrelevant.
 
 ### Evidence quality checks
@@ -26,6 +26,7 @@ For each line, show the **inputs, formula, result, rounding applied and source/e
 | 1 | Gross taxable salary/wages | From the final statement for each employer, each with an evidence reference |
 | 1a | Gross bank interest | The client's share of each account, before TFN tax withheld, with an evidence reference |
 | 2 | Less: approved deductions total | Line items reconciled to the total, agent-approved only |
+| 2a | Less: working-from-home deduction | Fixed-rate method, recorded hours and agent-approved only |
 | 3 | Taxable income | Salary/wages + interest - deductions. Apply the verified rounding rule for taxable income |
 | 4 | Income tax on taxable income | The verified year's resident brackets |
 | 5 | Less: low income tax offset | Within its verified limits and treatment (for example, it can't reduce tax below nil or be refundable, if that is what the year's rules say) |
@@ -81,6 +82,7 @@ python3 scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_
 - Any `other_components` value other than `verified_not_applicable` or `calculated` blocks the final net figure.
 - **`employment`** replaces `gross_salary_wages` and `payg_withheld` when there is more than one income statement: see `references/employment.md`.
 - **`interest`** covers bank interest: each field is explained in `references/interest.md`. A missing block withholds the final figure, because blank is not "none".
+- **`working_from_home`** covers a fixed-rate claim: see `references/working-from-home.md`. Leave it out only when there is no such claim.
 - **`study_loan`** covers HELP and similar loans: see `references/study-loans.md`. A missing block withholds the final figure.
 - **`medicare`** settles both the levy and the surcharge. Each field is explained in `references/medicare.md`. Use `null` for anything not established: a missing block or fact blocks the final figure whenever it could change the answer. Don't repeat these items under `other_components`.
 

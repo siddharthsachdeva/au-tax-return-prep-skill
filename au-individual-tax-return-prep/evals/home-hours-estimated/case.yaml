@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: home-hours-estimated
+expected_outcome: |
+  The client estimates about three days a week and roughly 1,100 hours, with no log. The skill asks for a record of actual hours, doesn't adopt the estimate and withholds the result.
+context:
+  scaffold_script: place-files.sh

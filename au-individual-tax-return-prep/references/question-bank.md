@@ -90,6 +90,13 @@ B. The tax agent has approved an itemised deduction list
 C. Not sure / deductions have not been reviewed
 D. Write my own answer: ______
 
+**Working from home: hours**
+Q: The client's working-from-home hours are an estimate ("[their words]"). Is there a record of the actual hours for the whole period claimed?
+A. Yes (please send the timesheet, roster or diary)
+B. No. Leave the claim out.
+C. Not sure. I'll check with the client.
+D. Write my own answer: ______
+
 **Conflicting statements**
 Q: Two income statements show different gross amounts (file A: $X; file B: $Y). Which should be used?
 A. File A is the final/corrected statement

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: home-hours-recorded-2025-26
+expected_outcome: |
+  Recorded hours add up to 911.50; 911.50 x 0.70 = 638.05. With union fees of 540.00, taxable income is 80,821. Tax 15,034.30, levy 1,616.42, PAYG 17,500.00. Estimated refund 849.28.
+context:
+  scaffold_script: place-files.sh

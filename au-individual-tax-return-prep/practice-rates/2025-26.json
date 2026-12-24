@@ -146,5 +146,16 @@
       "section": "2025-26",
       "accessed": null
     }
+  },
+  "working_from_home": {
+    "_note": "TO CHECK: 70 cents was the same in several ATO search summaries for 2024-25 and 2025-26. Confirm it on the page, and confirm the rounding rule.",
+    "rate_per_hour": "0.70",
+    "result_rounding": "half_up_cent",
+    "source": {
+      "title": "TO CHECK: Fixed rate method",
+      "url": "https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/working-from-home-expenses/fixed-rate-method",
+      "section": "2025-26",
+      "accessed": null
+    }
   }
 }

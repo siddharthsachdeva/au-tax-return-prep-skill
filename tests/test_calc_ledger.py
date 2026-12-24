@@ -680,5 +680,80 @@ class TestStudyLoan(LedgerTestCase):
         self.assertNotIn("Subtotal", out)
 
 
+
+class TestWorkingFromHome(LedgerTestCase):
+    CLAIM = {"claimed": True, "method": "fixed_rate", "hours": "912.50", "hours_basis": "recorded_full_year",
+             "hours_evidence": "03/hours_log.md", "running_cost_evidence": "03/bills.md",
+             "reimbursed": False, "agent_approved": True}
+    RULE = {"rate_per_hour": "0.70", "result_rounding": "half_up_cent",
+            "source": {"title": "Test", "url": "https://www.ato.gov.au/test", "section": "2024-25", "accessed": "2026-12-24"}}
+    LINE = "Less: working-from-home deduction"
+
+    def run_claim(self, items=(), rule=RULE, **facts):
+        rates = {**base_rates(), "working_from_home": rule}
+        return self.ok(rates, simple_case("80000", approved_deductions=list(items), working_from_home={**self.CLAIM, **facts}))
+
+    def item(self, **extra):
+        return {"description": "Office chair", "amount": "200.00", "evidence": "03/r.md", "agent_approved": True, **extra}
+
+    def assert_excluded(self, data, text):
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_recorded_hours_reduce_taxable_income(self):
+        data = self.run_claim()
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, self.LINE), "638.75")
+        self.assertEqual(Decimal(self.line(data, "Taxable income")), 79361)
+
+    def test_claim_is_rounded_to_the_cent(self):
+        self.assertEqual(self.line(self.run_claim(hours="10.25"), self.LINE), "7.18")
+
+    def test_unsettled_claims_are_excluded_and_withhold_the_result(self):
+        for facts, text in (({"hours_basis": "estimate"}, "record of actual hours"), ({"hours_basis": None}, "record of actual hours"),
+                            ({"claimed": None}, "not established"), ({"method": "actual_cost"}, "fixed-rate method"),
+                            ({"hours": None}, "missing"), ({"hours_evidence": ""}, "missing"),
+                            ({"running_cost_evidence": None}, "running costs"), ({"reimbursed": True}, "reimbursement"),
+                            ({"reimbursed": None}, "reimbursement"), ({"agent_approved": None}, "not agent-approved"),
+                            ({"rule": None}, "no working-from-home rate for 2024-25")):
+            with self.subTest(facts=facts):
+                data = self.run_claim(**facts)
+                self.assert_excluded(data, text)
+                self.assertEqual(Decimal(self.line(data, "Taxable income")), 80000)
+
+    def test_dropped_claim_does_not_block(self):
+        data = self.run_claim(claimed=False, hours_basis="estimate")
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(Decimal(self.line(data, self.LINE)), 0)
+
+    def test_separate_item_outside_the_rate_is_added(self):
+        data = self.run_claim([self.item(covered_by_fixed_rate=False)])
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(Decimal(self.line(data, "Taxable income")), 79161)
+
+    def test_overlapping_or_unchecked_items_are_excluded(self):
+        for extra, text in (({"covered_by_fixed_rate": True}, "already covered"), ({}, "not checked for overlap")):
+            with self.subTest(extra=extra):
+                data = self.run_claim([self.item(**extra)])
+                self.assert_excluded(data, text)
+                self.assertEqual(Decimal(self.line(data, "Taxable income")), 79361)
+
+    def test_items_need_no_overlap_check_without_a_claim(self):
+        self.assertEqual(self.run_claim([self.item()], claimed=False)["blockers"], [])
+
+    def test_impossible_hours_or_rate_are_refused(self):
+        for hours, rate in (("8761", "0.70"), ("0", "0.70"), ("-5", "0.70"), ("10", "0")):
+            with self.subTest(hours=hours, rate=rate):
+                rates = {**base_rates(), "working_from_home": {**self.RULE, "rate_per_hour": rate}}
+                self.stopped(rates, simple_case("80000", working_from_home={**self.CLAIM, "hours": hours}), "not possible")
+
+    def test_draft_rates_have_a_usable_rule(self):
+        for path in DRAFT_RATES:
+            with self.subTest(path=path.name):
+                rule = json.loads(path.read_text())["working_from_home"]
+                rule["source"]["accessed"] = "2026-12-24"
+                self.assertEqual(self.line(self.run_claim(rule=rule), self.LINE), "638.75")
+
+
 if __name__ == "__main__":
     unittest.main()
