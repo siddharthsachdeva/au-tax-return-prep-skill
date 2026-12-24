@@ -42,6 +42,7 @@ If any material component is unresolved, show the verified lines and the blocker
 ## Arithmetic
 
 - Use `scripts/calc_ledger.py`, or other local code using decimal arithmetic. Never rely on language-model arithmetic for money.
+- The script needs Python 3.10 or newer and no extra packages. If `python3` isn't found, as on some Windows computers, try `python`.
 - The script contains **no rates**. Pass it the signed-off practice rates file for the selected year (`practice-rates/<year>.json`). It stops if the file isn't `AGENT_VERIFIED`, or if any value or source is missing.
 - Apply the ATO rounding rule relevant to each field or calculation. Don't impose one generic rounding method everywhere. If a rounding rule hasn't been verified, say so in the ledger.
 - If no calculation tool is available, organise the figures and formulas and state that the numbers are unverified.
@@ -49,7 +50,7 @@ If any material component is unresolved, show the verified lines and the blocker
 Run it like this:
 
 ```bash
-python scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_inputs.json
+python3 scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_inputs.json
 ```
 
 `case_inputs.json` shape:
