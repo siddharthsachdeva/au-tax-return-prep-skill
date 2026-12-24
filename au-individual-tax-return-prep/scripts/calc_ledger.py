@@ -129,6 +129,59 @@ def surcharge(med, sp, exemption, ti, low_threshold, year_days):
             f"{rate}x({money(ti)}+{money(fringe)})x{days}/{year_days} days; tier set by income of {money(income)}", amount)
 
 
+def loan_tiers(rule):
+    """Validated repayment tiers: (from, over, base, rate), in ascending order.
+
+    repayment = base + rate x (repayment income - over). 'over' of 0 charges the whole income,
+    so one shape covers both whole-income years and marginal years.
+    """
+    tiers = [tuple(D(t.get(k), f"study loan tier {k}") for k in ("from", "over", "base", "rate"))
+             for t in rule.get("tiers") or []]
+    starts = [t[0] for t in tiers]
+    if not tiers or starts != sorted(set(starts)):
+        raise ParamError("Study loan tiers must be listed in ascending order")
+    if any(over > start or min(over, base) < 0 or rate <= 0 for start, over, base, rate in tiers):
+        raise ParamError("Study loan tier is not usable: check 'over', 'base' and 'rate'")
+    return tiers
+
+
+def study_loan(block, rule, med, ti, year):
+    """Compulsory study loan repayment for a single person. Returns (state, reason, amount)."""
+    if not block:
+        return "unresolved", "study loan facts not supplied", None
+    has_loan = block.get("has_loan")
+    if has_loan is False:
+        return "verified_not_applicable", "no study or training loan", None
+    if not rule:
+        return "unresolved", f"the rates file has no study loan rule for {year}", None
+    check_source(rule, "study loan repayment")
+    tiers = loan_tiers(rule)
+
+    if (med.get("reportable_fringe_benefits") is None or med.get("reportable_super_contributions") is None
+            or block.get("other_repayment_income_confirmed_none") is not True):
+        return "unresolved", "repayment income not established", None
+    fringe = D(med["reportable_fringe_benefits"], "reportable_fringe_benefits")
+    supr = D(med["reportable_super_contributions"], "reportable_super_contributions")
+    if fringe < 0 or supr < 0:
+        raise ParamError("Reportable fringe benefits and super contributions cannot be negative")
+    income = rnd(ti + fringe + supr, rule.get("income_rounding"), "repayment income")
+    if income < tiers[0][0]:
+        return "verified_not_applicable", f"repayment income {money(income)} is below {money(tiers[0][0])}", None
+    if has_loan is not True:
+        return "unresolved", f"repayment income {money(income)} is high enough for a repayment; loan not established", None
+    if med.get("spouse_or_dependants") is not False:
+        return "unresolved", "spouse/dependants present or not established: the low family income rule is outside v1", None
+    if block.get("balance") is None or not block.get("evidence"):
+        return "unresolved", "loan balance not established, or no evidence reference", None
+
+    _, over, base, rate = [t for t in tiers if income >= t[0]][-1]
+    amount = rnd(base + rate * (income - over), rule.get("result_rounding"), "study loan repayment")
+    balance = D(block["balance"], "study loan balance")
+    if balance < amount:
+        return "unresolved", f"loan balance {money(balance)} is less than the calculated repayment: refer to the agent", None
+    return "calculated", f"{money(base)} + {rate}x({money(income)}-{money(over)}); repayment income {money(income)}", amount
+
+
 def read_statement(st):
     """Amounts from one income statement. Returns (amounts, reason); amounts is None if unusable."""
     if not st.get("evidence"):
@@ -400,8 +453,25 @@ def main():
             blockers.append(f"Component unresolved: Medicare levy surcharge ({why})")
         lines.append(("Medicare levy surcharge", f"{state}: {why}", mls, sp.get("result_rounding") if mls is not None else "-", src_s["url"]))
 
-        # 7b. Other components
-        for name, state in (c.get("other_components") or {}).items():
+        # 7b. Study and training loan repayment
+        others = c.get("other_components") or {}
+        old_style = [n for n in others if "study" in n.lower()]
+        loan = None
+        if "study_loan" in c or not old_style:
+            if old_style:
+                raise ParamError("Use the study_loan block, not other_components, for study loans")
+            rule = p.get("study_loan_repayment")
+            state, why, loan = study_loan(c.get("study_loan"), rule, med, ti, p["income_year"])
+            if state not in RESOLVED_STATES:
+                blockers.append(f"Component unresolved: study loan repayment ({why})")
+            src = (rule or {}).get("source", {}).get("url") if state != "verified_not_applicable" or loan else None
+            lines.append(("Study loan repayment", f"{state}: {why}", loan,
+                          rule["result_rounding"] if loan is not None else "-", src or "case evidence"))
+        elif any(others[n] == "calculated" for n in old_style):
+            raise ParamError("A study loan marked 'calculated' has no amount: use the study_loan block")
+
+        # 7c. Other components
+        for name, state in others.items():
             if state not in RESOLVED_STATES:
                 blockers.append(f"Component unresolved: {name} ({state})")
             lines.append((f"Other component: {name}", state, None, "-", "agent/evidence"))
@@ -412,7 +482,7 @@ def main():
 
     complete = not blockers
     credits = payg + tfn_credit
-    liability = net_tax + levy + (mls or Decimal("0"))
+    liability = net_tax + levy + (mls or Decimal("0")) + (loan or Decimal("0"))
     result = {
         "case_reference": c.get("case_reference"),
         "income_year": p["income_year"],
@@ -421,7 +491,6 @@ def main():
             {"line": l[0], "formula": l[1], "result": None if l[2] is None else str(l[2]), "rounding": l[3], "source": l[4]}
             for l in lines
         ],
-        "subtotal_tax_after_lito_plus_medicare": str(liability),
         "payg_withheld": str(payg),
         "tfn_withheld_credit": str(tfn_credit),
         "blockers": blockers,
@@ -439,18 +508,19 @@ def main():
     for l in result["lines"]:
         r = "" if l["result"] is None else money(Decimal(l["result"]))
         print(f"| {l['line']} | {l['formula']} | {r} | {l['rounding']} | {l['source']} |")
-    print(f"\nSubtotal (tax after LITO + Medicare levy + any surcharge calculated): {money(liability)}")
-    print(f"PAYG withheld: {money(payg)}")
-    if tfn_credit:
-        print(f"TFN tax withheld from interest (client's share): {money(tfn_credit)}")
     if complete:
+        print(f"\nPAYG withheld: {money(payg)}")
+        if tfn_credit:
+            print(f"TFN tax withheld from interest (client's share): {money(tfn_credit)}")
         diff = credits - liability
         label = "Estimated refund" if diff >= 0 else "Estimated amount payable"
         print(f"Total estimated liability: {money(liability)}")
         print(f"{label}: {money(abs(diff))}")
         print("\n_Estimate before any unverified ATO account adjustments or debt offsets; not a promise of payment._")
     else:
-        print("\n**Final refund/payable withheld. Blockers:**")
+        # No subtotal and no withholding here: side by side they read as a refund.
+        print("\n**Final refund/payable withheld. The lines above are interim and incomplete.**")
+        print("Tax withheld is left out on purpose. Don't show it beside interim tax.\n\nBlockers:")
         for b in blockers:
             print(f"- {b}")
 

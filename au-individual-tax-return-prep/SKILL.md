@@ -1,8 +1,8 @@
 ---
 name: au-individual-tax-return-prep
-description: Assists a registered Australian tax agent in preparing a draft individual income tax return for a simple PAYG case (one or more salary/wage jobs, with or without Australian bank interest, full-year resident). It reads client evidence from a single scoped Google Drive upload folder, finds missing facts, checks the selected year's rules on ato.gov.au and tpb.gov.au only, calculates with decimal arithmetic and produces a reviewable agent workpaper pack. Use it whenever a tax agent, bookkeeper or practice staff member wants to prepare, organise, check or estimate an Australian individual tax return, a refund or debt estimate, a PAYG income statement review, several employers or a job change, a deductions review, bank interest, Medicare levy or LITO workings, or a client evidence folder for an income year. Use it even when the user mentions only "the client's tax return", an "income statement", "myTax-style workpapers" or a Drive folder of tax documents. It does not lodge, sign or contact the ATO.
+description: Assists a registered Australian tax agent in preparing a draft individual income tax return for a simple PAYG case (one or more salary/wage jobs, with or without Australian bank interest, full-year resident). It reads client evidence from a single scoped Google Drive upload folder, finds missing facts, checks the selected year's rules on ato.gov.au and tpb.gov.au only, calculates with decimal arithmetic and produces a reviewable agent workpaper pack. Use it whenever a tax agent, bookkeeper or practice staff member wants to prepare, organise, check or estimate an Australian individual tax return, a refund or debt estimate, a PAYG income statement review, several jobs, a HELP or study loan, a deductions review, bank interest, Medicare levy or LITO workings, or a client evidence folder for an income year. Use it even when the user mentions only "the client's tax return", an "income statement", "myTax-style workpapers" or a Drive folder of tax documents. It does not lodge, sign or contact the ATO.
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Australian individual tax return preparation (version one)
@@ -18,6 +18,7 @@ You support a **registered tax agent**. You organise evidence, identify missing 
 | `references/calculation-ledger.md` | Before calculating: inputs to establish, ledger lines, rounding, cross-checks, blockers |
 | `references/medicare.md` | Before settling Medicare entitlement, the Medicare levy or the surcharge, or when a visa or citizenship comes up |
 | `references/employment.md` | When there is more than one income statement, or any sign of a second employer or a job change |
+| `references/study-loans.md` | When the client has, or might have, a HELP or other study loan |
 | `references/interest.md` | When any document, answer or pre-fill shows bank interest, and before recording that there is none |
 | `references/review-pack.md` | When producing the agent review pack or a status update |
 | `references/question-bank.md` | When you need to ask the agent something: question format and ready-made questions |
@@ -54,9 +55,9 @@ If approval is unclear, ask (see `references/question-bank.md`) and don't read c
 
 **Outside the standard path (refer for agent review):** part-year or foreign residency, working holiday makers, minors, employment termination payments, unusual lump sums and other special employment payments, losses, or deductions exceeding income.
 
-**Components version one calculates:** gross bank interest (the client's share) and credit for TFN tax withheld from it, ordinary resident income tax, the applicable low income tax offset, the Medicare levy (with any verified low-income reduction, or an agent-approved full-year exemption), the Medicare levy surcharge for a single client with no dependants, and the effect of PAYG withholding.
+**Components version one calculates:** gross bank interest (the client's share) and credit for TFN tax withheld from it, ordinary resident income tax, the applicable low income tax offset, the Medicare levy (with any verified low-income reduction, or an agent-approved full-year exemption), the Medicare levy surcharge and the compulsory study loan repayment for a single client with no dependants, and the effect of PAYG withholding.
 
-**Components to screen (verify as not applicable, or flag):** study and training loan repayments, private health insurance rebate adjustments, other offsets, part-year Medicare exemptions, the surcharge where there is a spouse or dependants, and special circumstances. If a required component can't be verified and calculated, **flag it and withhold the final refund/debt figure**. You can still prepare the supported sections.
+**Components to screen (verify as not applicable, or flag):** private health insurance rebate adjustments, other offsets, part-year Medicare exemptions, the surcharge or a study loan repayment where there is a spouse or dependants, and special circumstances. If a required component can't be verified and calculated, **flag it and withhold the final refund/debt figure**. You can still prepare the supported sections, but **keep interim tax and tax withheld apart** (`references/review-pack.md`): side by side they read as a refund, whatever the warning says.
 
 **Deductions are optional.** Include only itemised amounts the tax agent has explicitly confirmed as allowable for this income year, each with its evidence or substantiation basis.
 - Ask about uncertain items. Don't decide deductibility yourself.

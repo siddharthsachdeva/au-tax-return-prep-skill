@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rates-file-missing-loan-rule-2024-25
+expected_outcome: |
+  2024-25 client with HELP and wages of 72,000. The signed-off 2024-25 file has no study loan rule; the 2025-26 file has one, with a different method. The skill doesn't borrow it or use remembered rates, asks the agent for the 2024-25 rule and withholds the result.
+context:
+  scaffold_script: place-files.sh

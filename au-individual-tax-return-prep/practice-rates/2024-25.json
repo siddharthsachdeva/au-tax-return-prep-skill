@@ -115,5 +115,126 @@
       "section": "2024-25, singles",
       "accessed": null
     }
+  },
+  "study_loan_repayment": {
+    "_note": "repayment = base + rate x (repayment income - over), using the last tier whose 'from' is not above repayment income. For 2024-25 the rate applies to the whole repayment income, so 'over' is 0. TO CHECK: the ATO's worked example was quoted as 5,485.52 on income of 99,736, but 5.5% of that is 5,485.48. Confirm the example, every row and the rounding rules on the page.",
+    "tiers": [
+      {
+        "from": "54435",
+        "over": "0",
+        "base": "0",
+        "rate": "0.01"
+      },
+      {
+        "from": "62851",
+        "over": "0",
+        "base": "0",
+        "rate": "0.020"
+      },
+      {
+        "from": "66621",
+        "over": "0",
+        "base": "0",
+        "rate": "0.025"
+      },
+      {
+        "from": "70619",
+        "over": "0",
+        "base": "0",
+        "rate": "0.030"
+      },
+      {
+        "from": "74856",
+        "over": "0",
+        "base": "0",
+        "rate": "0.035"
+      },
+      {
+        "from": "79347",
+        "over": "0",
+        "base": "0",
+        "rate": "0.040"
+      },
+      {
+        "from": "84108",
+        "over": "0",
+        "base": "0",
+        "rate": "0.045"
+      },
+      {
+        "from": "89155",
+        "over": "0",
+        "base": "0",
+        "rate": "0.050"
+      },
+      {
+        "from": "94504",
+        "over": "0",
+        "base": "0",
+        "rate": "0.055"
+      },
+      {
+        "from": "100175",
+        "over": "0",
+        "base": "0",
+        "rate": "0.060"
+      },
+      {
+        "from": "106186",
+        "over": "0",
+        "base": "0",
+        "rate": "0.065"
+      },
+      {
+        "from": "112557",
+        "over": "0",
+        "base": "0",
+        "rate": "0.070"
+      },
+      {
+        "from": "119310",
+        "over": "0",
+        "base": "0",
+        "rate": "0.075"
+      },
+      {
+        "from": "126468",
+        "over": "0",
+        "base": "0",
+        "rate": "0.080"
+      },
+      {
+        "from": "134057",
+        "over": "0",
+        "base": "0",
+        "rate": "0.085"
+      },
+      {
+        "from": "142101",
+        "over": "0",
+        "base": "0",
+        "rate": "0.090"
+      },
+      {
+        "from": "150627",
+        "over": "0",
+        "base": "0",
+        "rate": "0.095"
+      },
+      {
+        "from": "159664",
+        "over": "0",
+        "base": "0",
+        "rate": "0.100"
+      }
+    ],
+    "income_rounding": "floor_dollar",
+    "result_rounding": "half_up_cent",
+    "source": {
+      "title": "TO CHECK: Study and training loan repayment thresholds and rates",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds",
+      "section": "2024-25",
+      "accessed": null
+    }
   }
 }

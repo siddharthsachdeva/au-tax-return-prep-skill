@@ -25,7 +25,15 @@ List each scope condition (every employer accounted for, no other income except 
 - The cross-check performed, or a statement that none was performed and why.
 
 - With more than one employer: a line for each statement showing payer, period, gross, tax withheld, reportable amounts and final status, plus the totals.
+- With a study loan: the repayment income and what went into it, the year's method (whole income, or only the part above the threshold), and the balance with its evidence.
 - With bank interest: a line for each account showing the whole-account interest, the client's share and who confirmed it, TFN tax withheld, and the pre-fill comparison (or that pre-fill wasn't supplied).
+
+### When the result is withheld
+
+A reader who sees interim tax next to tax withheld will subtract one from the other, even with a warning. So:
+- Show tax withheld **only** in the evidence table (section 3), never in the ledger or beside interim tax.
+- Don't add interim lines into a subtotal or "liability so far".
+- Leave interim tax lines out of the message to the agent. Say what is missing and what it affects.
 
 ## 5. Missing facts, unresolved components and next questions
 - Bullet list of gaps and blockers.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: payslip-shows-undeclared-study-loan
+expected_outcome: |
+  The client thinks the loan is paid off, but a June 2026 payslip shows a study loan component. Wages 78,000 are high enough for a repayment. The skill asks, adopts neither position and withholds the result.
+context:
+  scaffold_script: place-files.sh
