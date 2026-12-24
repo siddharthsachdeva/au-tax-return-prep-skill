@@ -104,8 +104,8 @@ docs/                                 the diagram above and the script that rend
 ## Install
 
 - **Agensi:** get it free from the [Agensi listing](https://agensi.io/skills/australian-individual-tax-return-prep-for-tax-agents).
-- **Claude Code:** copy `au-individual-tax-return-prep/` into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project).
-- **Claude apps:** download the `.skill` file from the [Releases](../../releases) page and upload it under Settings → Capabilities (code execution must be on).
+- **Claude Code:** copy `au-individual-tax-return-prep/` into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). Needs Python 3.10 or newer on your computer for the calculator; there are no packages to install.
+- **Claude apps:** download the `.skill` file from the [Releases](../../releases) page and upload it under Settings → Capabilities (code execution must be on). You don't need to install Python.
 
 It also needs a Google Drive connector scoped to the client's folder, and a practice rates file signed off by the agent ([see here](au-individual-tax-return-prep/practice-rates/README.md)).
 
