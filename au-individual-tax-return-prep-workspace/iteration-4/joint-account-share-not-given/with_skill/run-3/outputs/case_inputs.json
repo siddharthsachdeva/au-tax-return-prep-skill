@@ -1,0 +1,35 @@
+{
+  "case_reference": "DEMO-2026-006",
+  "income_year": "2025-26",
+  "gross_salary_wages": "72000.00",
+  "approved_deductions": [],
+  "payg_withheld": "14000.00",
+  "interest": {
+    "all_accounts_confirmed": true,
+    "accounts": [
+      {
+        "description": "Joint saver, Wattle Bank (fictional)",
+        "evidence": "05_Bank_Interest/joint_saver_statement.md, table",
+        "joint": true,
+        "client_share": null,
+        "share_agent_confirmed": null,
+        "gross_interest": "2640.00",
+        "tfn_withheld": "0.00"
+      }
+    ]
+  },
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": "none",
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": true
+  },
+  "other_components": {
+    "study_loan": "verified_not_applicable",
+    "private_health_rebate_adjustment": "verified_not_applicable"
+  }
+}

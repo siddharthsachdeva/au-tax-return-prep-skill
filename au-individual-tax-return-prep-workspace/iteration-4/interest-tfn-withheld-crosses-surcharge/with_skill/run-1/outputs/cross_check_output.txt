@@ -1,0 +1,5 @@
+term deposit gross 428.9 | interest 1741 | taxable income 101541
+tax 21250.3 levy 2030.82 surcharge 1015.41 total 24296.53 credits 23101.0 payable 1195.53
+withheld / gross term deposit interest: 46.86%
+over 101,000 by 541 | wages only is under by 1200
+wages only: total 22724.0 position after PAYG 176.0

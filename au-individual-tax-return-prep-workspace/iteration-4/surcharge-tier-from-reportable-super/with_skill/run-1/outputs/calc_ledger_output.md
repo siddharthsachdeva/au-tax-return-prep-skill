@@ -1,0 +1,23 @@
+## Calculation ledger: DEMO-2025-004 (2024-25)
+
+Rates basis: practice rates file, agent-verified by Demo agent (fictional test fixture) on 2026-12-21 (agent-supplied; not independently re-fetched by the assistant)
+
+| Line | Formula | Result | Rounding | Source |
+|---|---|---|---|---|
+| Gross taxable salary/wages | From final income statement | 111,000.00 | as stated | case evidence |
+| Gross bank interest | no interest accounts supplied | 0.00 | - | case evidence |
+| Less: approved deductions | Sum of 0 item(s), approved only | 0.00 | none | agent approval + evidence refs |
+| Taxable income | salary/wages + interest - deductions | 111,000.00 | floor_dollar | https://www.ato.gov.au/ |
+| Income tax (resident rates) | 0.16x(45,000.00-18,200.00) + 0.30x(111,000.00-45,000.00) | 24,088.00 | half_up_cent | https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents |
+| Less: low income tax offset | computed 0.00; applied 0.00 | 0.00 | half_up_cent | https://www.ato.gov.au/ |
+| Medicare levy | min(0.02x111,000.00, 0.10x(111,000.00-27,222.00)) | 2,220.00 | half_up_cent | https://www.ato.gov.au/ |
+| Medicare levy surcharge | calculated: 0.0125x(111,000.00+0.00)x365/365 days; tier set by income of 117,000.00 | 1,387.50 | half_up_cent | https://www.ato.gov.au/individuals-and-families/medicare-and-private-health-insurance/medicare-levy-surcharge/medicare-levy-surcharge-income-thresholds-and-rates |
+| Other component: study_loan | verified_not_applicable |  | - | agent/evidence |
+| Other component: private_health_insurance_rebate | verified_not_applicable |  | - | agent/evidence |
+
+Subtotal (tax after LITO + Medicare levy + any surcharge calculated): 27,695.50
+PAYG withheld: 27,000.00
+Total estimated liability: 27,695.50
+Estimated amount payable: 695.50
+
+_Estimate before any unverified ATO account adjustments or debt offsets; not a promise of payment._

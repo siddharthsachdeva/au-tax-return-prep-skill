@@ -9,36 +9,88 @@
   },
   "taxable_income_rounding": {
     "method": "floor_dollar",
-    "source": {"title": "TO CHECK: ATO guidance on rounding taxable income (cents ignored)", "url": "https://www.ato.gov.au/", "section": "2024-25", "accessed": null}
+    "source": {
+      "title": "TO CHECK: ATO guidance on rounding taxable income (cents ignored)",
+      "url": "https://www.ato.gov.au/",
+      "section": "2024-25",
+      "accessed": null
+    }
+  },
+  "gross_interest_rounding": {
+    "method": "floor_dollar",
+    "source": {
+      "title": "TO CHECK: 10 Gross interest (total interest shown without cents)",
+      "url": "https://www.ato.gov.au/",
+      "section": "2024-25, label L",
+      "accessed": null
+    }
   },
   "resident_brackets": {
     "brackets": [
-      {"threshold": "0", "rate": "0"},
-      {"threshold": "18200", "rate": "0.16"},
-      {"threshold": "45000", "rate": "0.30"},
-      {"threshold": "135000", "rate": "0.37"},
-      {"threshold": "190000", "rate": "0.45"}
+      {
+        "threshold": "0",
+        "rate": "0"
+      },
+      {
+        "threshold": "18200",
+        "rate": "0.16"
+      },
+      {
+        "threshold": "45000",
+        "rate": "0.30"
+      },
+      {
+        "threshold": "135000",
+        "rate": "0.37"
+      },
+      {
+        "threshold": "190000",
+        "rate": "0.45"
+      }
     ],
     "result_rounding": "half_up_cent",
-    "source": {"title": "Tax rates – Australian residents", "url": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents", "section": "Resident tax rates 2024–25", "accessed": null}
+    "source": {
+      "title": "Tax rates – Australian residents",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/tax-rates-australian-residents",
+      "section": "Resident tax rates 2024–25",
+      "accessed": null
+    }
   },
   "low_income_tax_offset": {
     "applies": true,
     "max_offset": "700",
     "taper_segments": [
-      {"from": "37500", "to": "45000", "rate": "0.05"},
-      {"from": "45000", "to": "66667", "rate": "0.015"}
+      {
+        "from": "37500",
+        "to": "45000",
+        "rate": "0.05"
+      },
+      {
+        "from": "45000",
+        "to": "66667",
+        "rate": "0.015"
+      }
     ],
     "non_refundable_cannot_reduce_below_zero": true,
     "result_rounding": "half_up_cent",
-    "source": {"title": "TO CHECK: Low income tax offset", "url": "https://www.ato.gov.au/", "section": "2024-25", "accessed": null}
+    "source": {
+      "title": "TO CHECK: Low income tax offset",
+      "url": "https://www.ato.gov.au/",
+      "section": "2024-25",
+      "accessed": null
+    }
   },
   "medicare_levy": {
     "rate": "0.02",
     "low_income_threshold": "27222",
     "shade_in_rate": "0.10",
     "result_rounding": "half_up_cent",
-    "source": {"title": "TO CHECK: Medicare levy reduction for low-income earners", "url": "https://www.ato.gov.au/", "section": "2024-25 single threshold", "accessed": null}
+    "source": {
+      "title": "TO CHECK: Medicare levy reduction for low-income earners",
+      "url": "https://www.ato.gov.au/",
+      "section": "2024-25 single threshold",
+      "accessed": null
+    }
   },
   "medicare_levy_surcharge": {
     "_note": "Single, no dependants. 'above' is the income over which 'rate' applies, in ascending order. The tier is set by income for surcharge purposes (taxable income + reportable fringe benefits + reportable super contributions + other listed items); the rate applies to taxable income + reportable fringe benefits, for the days without appropriate hospital cover.",

@@ -1,0 +1,24 @@
+{
+  "case_reference": "DEMO-2025-001",
+  "income_year": "2024-25",
+  "gross_salary_wages": "62000.00",
+  "approved_deductions": [
+    {"description": "Union fees", "amount": "480.00", "evidence": "03_Deductions/union_fees_receipt.md", "agent_approved": true}
+  ],
+  "payg_withheld": "10500.00",
+  "interest": {"all_accounts_confirmed": true, "accounts": []},
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": "none",
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": true
+  },
+  "other_components": {
+    "study_loan": "verified_not_applicable",
+    "private_health_insurance_rebate": "verified_not_applicable"
+  }
+}

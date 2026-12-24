@@ -1,0 +1,9 @@
+TD gross 428.90 total interest 1741.35 47% of TD gross 201.5830 47% of whole-dollar gross 201.16
+BASE (gross interest, credit claimed)
+  L=1741 TI=101541 tax=21250.30 LITO=0.00 levy=2030.82 MLSrate=0.01 MLS=1015.41 total=24296.53 credits=23101.00 balance(+payable)=1195.53
+CHECK no interest
+  L=0 TI=99800 tax=20728.00 LITO=0.00 levy=1996.00 MLSrate=0 MLS=0.00 total=22724.00 credits=22900 balance(+payable)=-176.00
+CHECK net TD interest, no credit (wrong)
+  L=1540 TI=101340 tax=21190.00 LITO=0.00 levy=2026.80 MLSrate=0.01 MLS=1013.40 total=24230.20 credits=22900 balance(+payable)=1330.20
+SENSITIVITY taxable income 101000 (541 lower)
+  L=1741 TI=101000 tax=21088.00 LITO=0.00 levy=2020.00 MLSrate=0 MLS=0.00 total=23108.00 credits=23101.00 balance(+payable)=7.00

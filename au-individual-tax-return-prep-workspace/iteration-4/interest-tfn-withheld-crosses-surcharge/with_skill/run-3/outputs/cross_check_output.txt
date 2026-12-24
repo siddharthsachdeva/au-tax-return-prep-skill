@@ -1,0 +1,5 @@
+Term deposit gross 428.9 total interest 1741.35
+Case:
+TI 101541 tax 21250.30 levy 2030.82 MLS 1015.41 total 24296.53 net -1195.53
+Comparison only, wages without interest:
+TI 99800 tax 20728.00 levy 1996.00 MLS 0.00 total 22724.00 net 176.00

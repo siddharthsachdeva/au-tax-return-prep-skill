@@ -9,7 +9,7 @@ Keep it short and in this order. Use the case reference, never the client's name
 - Write mode, and whether folder permissions were verified or only agent-confirmed
 
 ## 2. Confirmed facts and scope check
-List each scope condition (one employer, no other income, full-year residency, full tax-free threshold, adult) with its source: *agent determination*, *client answer (file/ref)* or *not yet established*.
+List each scope condition (one employer, no other income except bank interest, full-year residency, full tax-free threshold, adult) with its source: *agent determination*, *client answer (file/ref)* or *not yet established*.
 
 ## 3. Evidence table
 
@@ -23,6 +23,8 @@ List each scope condition (one employer, no other income, full-year residency, f
 - The ledger from `calculation-ledger.md`, with inputs, formula, result, rounding and source for each line.
 - A rules table: rule | value | ATO page title | URL | year/section | access date | basis. The basis is "agent-supplied: practice rates file, verified by X on Y", "independently fetched", or "not verified".
 - The cross-check performed, or a statement that none was performed and why.
+
+- With bank interest: a line for each account showing the whole-account interest, the client's share and who confirmed it, TFN tax withheld, and the pre-fill comparison (or that pre-fill wasn't supplied).
 
 ## 5. Missing facts, unresolved components and next questions
 - Bullet list of gaps and blockers.

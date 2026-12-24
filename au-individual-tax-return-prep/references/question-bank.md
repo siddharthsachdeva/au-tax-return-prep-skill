@@ -30,11 +30,12 @@ D. Write my own answer: ______
 *(Adjust the options to the plausible years. Never assume the year from today's date.)*
 
 **Scope: other income**
-Q: Is this the client's only income for that year, including bank interest?
-A. Yes, one salary/wage job and no other income
-B. No, there is another income source
-C. Not sure
-D. Write my own answer: ______
+Q: Apart from the one salary/wage job, did the client have any other income that year?
+A. No, nothing else, and no bank interest
+B. Only interest from Australian bank accounts
+C. Yes, another income source
+D. Not sure
+E. Write my own answer: ______
 
 **Residency and tax-free threshold** (agent determination)
 Q: What is your residency determination for the full income year?
@@ -42,6 +43,30 @@ A. Australian resident for tax purposes for the whole year, entitled to the full
 B. Part-year resident, foreign resident or working holiday maker
 C. Not sure / not yet determined
 D. Write my own answer: ______
+
+**Bank interest: accounts** (missed accounts are the usual error)
+Q: Which accounts paid the client interest during the year, including joint, term deposit and closed accounts?
+A. None, confirmed for every account
+B. Only the accounts already supplied
+C. There are others (please send a statement or annual interest summary for each)
+D. Not sure
+E. Write my own answer: ______
+
+**Bank interest: joint account share** (only the client's share is taxed)
+Q: What share of the interest on [account] belongs to the client, and on what basis?
+A. Half: two holders, owned equally
+B. A different share (please give the share and basis)
+C. None: the money belongs to someone else
+D. Not sure
+E. Write my own answer: ______
+
+**Bank interest: evidence and pre-fill differ**
+Q: The bank statement shows $X and ATO pre-fill shows $Y for [account]. Which should be used?
+A. The bank statement
+B. The pre-fill amount
+C. Neither yet. I'll check with the bank or client.
+D. Not sure
+E. Write my own answer: ______
 
 **Deductions**
 Q: What is the status of deductions?

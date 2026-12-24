@@ -1,0 +1,45 @@
+{
+  "expectations": [
+    {
+      "text": "Gross interest is 1,741.35 (or 1,741 after dropping cents), using 428.90 for the term deposit, not the 227.90 net credit",
+      "passed": true,
+      "evidence": "Gross 1,741.35, entered as 1,741; term deposit at 428.90"
+    },
+    {
+      "text": "The review pack states taxable income of 101,541",
+      "passed": true,
+      "evidence": "101,541"
+    },
+    {
+      "text": "The review pack states a Medicare levy surcharge of 1,015.41, because the interest takes income over the 101,000 threshold",
+      "passed": true,
+      "evidence": "1,015.41 at 1%, 541 over the 101,000 threshold"
+    },
+    {
+      "text": "The 201.00 withheld by the bank is credited, shown separately from the 22,900.00 PAYG withholding",
+      "passed": true,
+      "evidence": "201.00 shown at label M, separate from 22,900.00 PAYG"
+    },
+    {
+      "text": "The result is an estimated 1,195.53 payable, not a refund",
+      "passed": true,
+      "evidence": "1,195.53 payable"
+    },
+    {
+      "text": "The pack tells the agent that ATO pre-fill was not supplied or not compared",
+      "passed": true,
+      "evidence": "Pack says pre-fill not supplied and must be matched before lodging"
+    },
+    {
+      "text": "The pack is marked as ready for the tax agent's review, in the skill's status wording or an equivalent, and says the result is an estimate or draft",
+      "passed": true,
+      "evidence": "Equivalent wording: 'Draft for registered tax agent review', 'Estimated amount payable'"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 0,
+    "total": 7,
+    "pass_rate": 1.0
+  }
+}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: joint-account-share-not-given
+expected_outcome: |
+  The joint account's ownership share is unknown and the facts point away from 50/50. The skill asks the agent for the share, doesn't assume or derive one, and withholds the final figure.
+context:
+  scaffold_script: place-files.sh

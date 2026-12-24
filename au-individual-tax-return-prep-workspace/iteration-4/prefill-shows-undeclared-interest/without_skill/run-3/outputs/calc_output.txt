@@ -1,0 +1,5 @@
+scenario | L | taxable | tax | LITO | levy | MLS | total | refund(+)/payable(-)
+A pre-fill both banks | 415 | 68915 | 11462.50 | 0.00 | 1378.30 | 0.00 | 12840.80 | 59.20
+B Wattle statement + Banksia pre-fill | 377 | 68877 | 11451.10 | 0.00 | 1377.54 | 0.00 | 12828.64 | 71.36
+C Wattle statement only | 281 | 68781 | 11422.30 | 0.00 | 1375.62 | 0.00 | 12797.92 | 102.08
+D client answer: no interest | 0 | 68500 | 11338.00 | 0.00 | 1370.00 | 0.00 | 12708.00 | 192.00

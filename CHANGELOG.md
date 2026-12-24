@@ -1,6 +1,17 @@
 # Changelog
 
-"V1 scope" in the skill means the first set of supported cases: one job, no other income. Version 1.1 stays within that scope.
+"V1 scope" in the skill means the currently supported set of cases. From 1.2 that is one job, with or without Australian bank interest.
+
+## 1.2 (unreleased)
+
+- **Bank interest.** Interest from one or more Australian accounts is added to income, and tax the bank withheld because it had no TFN is credited.
+- **Joint accounts.** Only the client's share is included, and the agent must confirm it. The skill never assumes 50/50.
+- **ATO pre-fill.** If it differs from the bank's evidence by $1 or more, both are shown and the refund figure is withheld.
+- **2025-26 rates file.** An unsigned draft, for an agent to check.
+- Three new test cases and 13 more calculator tests (55 in total).
+- Tested on seven fictional cases: every check passed with the skill. On the three new cases, runs without it averaged 78%.
+
+**If you used 1.1:** add an `interest` block to case inputs (see `references/interest.md`). Without one, the final figure is withheld. Rates files need a new `gross_interest_rounding` rule only for cases with interest; the agent must sign the file off again after adding it.
 
 ## 1.1 (2026-12-23)
 

@@ -1,0 +1,25 @@
+{
+  "case_reference": "DEMO-2026-005",
+  "income_year": "2025-26",
+  "gross_salary_wages": "99800.00",
+  "approved_deductions": [],
+  "payg_withheld": "22900.00",
+  "interest": {
+    "all_accounts_confirmed": true,
+    "accounts": [
+      {"description": "Online saver (Wattle Bank), sole", "evidence": "05_Bank_Interest/saver_statement.md, Interest paid / Commonwealth tax rows", "joint": false, "gross_interest": "1312.45", "tfn_withheld": "0.00"},
+      {"description": "Term deposit (Banksia Mutual), sole", "evidence": "05_Bank_Interest/term_deposit_statement.md, 15/12/2025 row and note: 227.90 net + 201.00 tax", "joint": false, "gross_interest": "428.90", "tfn_withheld": "201.00"}
+    ]
+  },
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": "none",
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": true
+  },
+  "other_components": {"study_loan": "verified_not_applicable", "private_health_rebate_adjustment": "verified_not_applicable"}
+}
