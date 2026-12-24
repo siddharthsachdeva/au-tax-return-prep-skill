@@ -19,7 +19,7 @@ Resolve these settings and keep them for the whole case before you read any clie
 | Subfolder | Contents |
 |---|---|
 | `01_Client_Answers` | Client questionnaire and clarification answers |
-| `02_Employment_Income` | Final income statement or PAYG payment summary for the single job |
+| `02_Employment_Income` | Final income statement or PAYG payment summary from each employer |
 | `03_Deductions` | Optional expense list and supporting records for the agent to review |
 | `04_Health_and_Other_Checks` | Private health information and answers about Medicare, spouse/dependants or study loans |
 | `05_Bank_Interest` | Bank statements or annual interest summaries for each account, and any ATO pre-fill report |

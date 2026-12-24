@@ -6,3 +6,7 @@ __pycache__/
 # Real client data must never be committed
 clients/
 *.local.json
+# Raw test-run output stays local from iteration 5 on; the results summary is committed
+au-individual-tax-return-prep-workspace/iteration-[5-9]/*
+!au-individual-tax-return-prep-workspace/iteration-[5-9]/benchmark.md
+review-iteration-[5-9].html

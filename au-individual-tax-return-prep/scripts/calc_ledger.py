@@ -129,6 +129,65 @@ def surcharge(med, sp, exemption, ti, low_threshold, year_days):
             f"{rate}x({money(ti)}+{money(fringe)})x{days}/{year_days} days; tier set by income of {money(income)}", amount)
 
 
+def read_statement(st):
+    """Amounts from one income statement. Returns (amounts, reason); amounts is None if unusable."""
+    if not st.get("evidence"):
+        return None, "no evidence reference"
+    if st.get("final") is not True:
+        return None, "not confirmed as final or tax ready"
+    if st.get("special_payments") is not False:
+        return None, "lump sums, termination or other special payments are present or not ruled out"
+    amounts = {}
+    for key in ("gross", "payg_withheld", "reportable_fringe_benefits", "reportable_super_contributions"):
+        if st.get(key) is None:
+            return None, f"{key} not established"
+        amounts[key] = D(st[key], key)
+        if amounts[key] < 0:
+            raise ParamError(f"{key} cannot be negative")
+    if amounts["payg_withheld"] > amounts["gross"]:
+        raise ParamError("payg_withheld is more than gross: check the figures")
+    return amounts, ""
+
+
+def employment(block, blockers):
+    """Totals across income statements. Returns (totals, formula).
+
+    A statement that can't be used is left out and named in the blockers. When one payer
+    has two statements, neither is used until the agent says how they relate, because
+    adding a correction to the original would count the same wages twice.
+    """
+    if block.get("all_employers_confirmed") is not True:
+        blockers.append("Employment: not confirmed that every employer for the year is accounted for")
+    statements = block.get("statements") or []
+    if not statements:
+        raise ParamError("employment.statements is empty: at least one income statement is needed")
+    names = [" ".join(str(st.get("payer") or "").split()).casefold() for st in statements]
+    if not all(names):
+        raise ParamError("Every income statement needs a payer")
+    totals = dict.fromkeys(("gross", "payg_withheld", "reportable_fringe_benefits", "reportable_super_contributions"), Decimal("0"))
+    parts = []
+    for st, name in zip(statements, names):
+        if names.count(name) > 1 and st.get("same_payer_separate") is not True:
+            blockers.append(f"Income statement excluded, {st['payer']}: more than one statement from this payer, "
+                            "and the agent has not confirmed they are separate")
+            continue
+        amounts, why = read_statement(st)
+        if amounts is None:
+            blockers.append(f"Income statement excluded, {st['payer']}: {why}")
+            continue
+        for key in totals:
+            totals[key] += amounts[key]
+        parts.append(f"{st['payer']} {money(amounts['gross'])}")
+    return totals, " + ".join(parts) or "no usable statement"
+
+
+def check_reportable_totals(med, totals):
+    """The medicare block holds the client's totals, so they can't be below the statements' sum."""
+    for key in ("reportable_fringe_benefits", "reportable_super_contributions"):
+        if med.get(key) is not None and D(med[key], key) < totals[key]:
+            raise ParamError(f"medicare.{key} ({money(D(med[key], key))}) is less than the income statements show ({money(totals[key])})")
+
+
 def share_interest(acc):
     """Client's share of one account. Returns (gross interest, TFN tax withheld, reason).
 
@@ -222,8 +281,16 @@ def main():
                 f"Income year mismatch: case {c.get('income_year')!r} vs params {p['income_year']!r}")
 
         # 1. Gross salary/wages
-        gross = D(c.get("gross_salary_wages"), "gross_salary_wages")
-        lines.append(("Gross taxable salary/wages", "From final income statement", gross, "as stated", "case evidence"))
+        if "employment" in c:
+            if "gross_salary_wages" in c or "payg_withheld" in c:
+                raise ParamError("Use either the employment block or gross_salary_wages/payg_withheld, not both")
+            totals, formula = employment(c["employment"] or {}, blockers)
+            check_reportable_totals(c.get("medicare") or {}, totals)
+            gross, payg = totals["gross"], totals["payg_withheld"]
+        else:
+            gross, payg = D(c.get("gross_salary_wages"), "gross_salary_wages"), D(c.get("payg_withheld"), "payg_withheld")
+            formula = "From final income statement"
+        lines.append(("Gross taxable salary/wages", formula, gross, "as stated", "case evidence"))
 
         # 1a. Bank interest (client's share, before any TFN tax withheld)
         interest, tfn_credit, formula, method, src_i = bank_interest(c.get("interest"), p, blockers)
@@ -338,8 +405,6 @@ def main():
             if state not in RESOLVED_STATES:
                 blockers.append(f"Component unresolved: {name} ({state})")
             lines.append((f"Other component: {name}", state, None, "-", "agent/evidence"))
-
-        payg = D(c.get("payg_withheld"), "payg_withheld")
 
     except (ParamError, KeyError) as e:
         print(f"STOPPED: {e}", file=sys.stderr)

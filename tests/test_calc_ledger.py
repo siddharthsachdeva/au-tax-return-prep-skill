@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -458,6 +459,107 @@ class TestBankInterest(LedgerTestCase):
         self.assertEqual(self.interest(rates=rates)["blockers"], [])
         case = simple_case("60000", income_year="2025-26", interest={"all_accounts_confirmed": True, "accounts": [account()]})
         self.stopped(rates, case, "no gross_interest_rounding block")
+
+
+
+def statement(payer="Employer A", **facts):
+    return {"payer": payer, "evidence": "02/statement.md", "final": True, "special_payments": False,
+            "gross": "40000.00", "payg_withheld": "5000.00",
+            "reportable_fringe_benefits": "0.00", "reportable_super_contributions": "0.00", **facts}
+
+
+class TestEmployment(LedgerTestCase):
+    """More than one income statement. 2025-26 fictional fixture, figures worked by hand."""
+
+    def case(self, *statements, confirmed=True, medicare=None):
+        case = base_case(income_year="2025-26", approved_deductions=[], medicare={**MEDICARE, **(medicare or {})},
+                         employment={"all_employers_confirmed": confirmed, "statements": list(statements)})
+        del case["gross_salary_wages"], case["payg_withheld"]
+        return case
+
+    def run_case(self, *statements, **kw):
+        return self.ok(json.loads(FIXTURE_RATES_2026.read_text()), self.case(*statements, **kw))
+
+    def refuse(self, case, message):
+        self.stopped(json.loads(FIXTURE_RATES_2026.read_text()), case, message)
+
+    def assert_withheld(self, data, text, gross):
+        self.assertEqual(Decimal(self.line(data, "Gross taxable salary/wages")), Decimal(gross))
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_eval_case_super_from_both_jobs_triggers_the_surcharge(self):
+        data = self.run_case(
+            statement("Harbourview", gross="62000", payg_withheld="10640", reportable_super_contributions="4000"),
+            statement("Bluegum", gross="35000", payg_withheld="2730", reportable_super_contributions="2500"),
+            medicare={"reportable_super_contributions": "6500"})
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Taxable income"), "97000")
+        self.assertEqual(self.line(data, "Income tax"), "19888.00")
+        self.assertEqual(self.line(data, "Medicare levy surcharge"), "970.00")
+        self.assertEqual(Decimal(data["payg_withheld"]), Decimal("13370"))
+        self.assertEqual(Decimal(data["estimated_refund_or_payable"]), Decimal("-9428"))
+
+    def test_one_statement_matches_the_single_job_fields(self):
+        single = self.ok(json.loads(FIXTURE_RATES_2026.read_text()),
+                         simple_case("40000.00", payg="5000.00", income_year="2025-26"))
+        data = self.run_case(statement())
+        self.assertEqual(data["estimated_refund_or_payable"], single["estimated_refund_or_payable"])
+
+    def test_threshold_applies_once_to_combined_income(self):
+        # 16% x (36,000 - 18,200), not nil on two jobs of 18,000.
+        data = self.run_case(statement("A", gross="18000", payg_withheld="0"), statement("B", gross="18000", payg_withheld="0"))
+        self.assertEqual(self.line(data, "Income tax"), "2848.00")
+
+    def test_two_statements_from_one_payer_are_both_left_out(self):
+        data = self.run_case(statement("Kookaburra", gross="31500"), statement("Banksia Pty Ltd", gross="18400"),
+                             statement(" banksia  PTY ltd", gross="29900"))
+        self.assert_withheld(data, "more than one statement from this payer", "31500")
+
+    def test_same_payer_counts_when_confirmed_separate(self):
+        data = self.run_case(statement("B", same_payer_separate=True), statement("B", same_payer_separate=True))
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Taxable income"), "80000")
+
+    def test_same_payer_confirmed_on_one_statement_only_still_blocks(self):
+        data = self.run_case(statement("B", same_payer_separate=True), statement("B"))
+        self.assert_withheld(data, "more than one statement", "40000")
+
+    def test_unconfirmed_employer_list_blocks(self):
+        for value in (None, False):
+            with self.subTest(value=value):
+                self.assert_withheld(self.run_case(statement(), confirmed=value), "every employer", "40000")
+
+    def test_unusable_statement_is_left_out_and_named(self):
+        for facts, text in (({"final": None}, "not confirmed as final"), ({"special_payments": True}, "special payments"),
+                            ({"special_payments": None}, "special payments"), ({"evidence": ""}, "no evidence"),
+                            ({"gross": None}, "gross not established"), ({"payg_withheld": None}, "payg_withheld not established"),
+                            ({"reportable_super_contributions": None}, "reportable_super_contributions not established")):
+            with self.subTest(facts=facts):
+                data = self.run_case(statement("A"), statement("B", **facts))
+                self.assert_withheld(data, f"excluded, B: ", "40000")
+                self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_reportable_total_below_the_statements_is_refused(self):
+        self.refuse(self.case(statement(reportable_super_contributions="4000"), statement("B", reportable_super_contributions="2500"),
+                              medicare={"reportable_super_contributions": "4000"}), "less than the income statements show")
+
+    def test_unknown_reportable_total_still_blocks(self):
+        data = self.run_case(statement(), medicare={"reportable_super_contributions": None})
+        self.assert_withheld(data, "income for surcharge purposes", "40000")
+
+    def test_both_input_styles_together_are_refused(self):
+        self.refuse({**self.case(statement()), "gross_salary_wages": "40000"}, "not both")
+
+    def test_empty_statement_list_is_refused(self):
+        self.refuse(self.case(), "at least one income statement")
+
+    def test_missing_payer_is_refused(self):
+        self.refuse(self.case(statement("")), "needs a payer")
+
+    def test_impossible_amounts_are_refused(self):
+        self.refuse(self.case(statement(gross="-1")), "cannot be negative")
+        self.refuse(self.case(statement(payg_withheld="40000.01")), "more than gross")
 
 
 if __name__ == "__main__":

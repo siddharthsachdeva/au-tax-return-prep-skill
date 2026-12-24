@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: two-jobs-combined-super-surcharge
+expected_outcome: |
+  Two jobs all year. Wages 62,000 + 35,000 = 97,000. Reportable super 4,000 + 2,500 takes income for surcharge purposes to 103,500, over 101,000, though neither job nor the wages alone get there. Tax 19,888.00, levy 1,940.00, surcharge 970.00, liability 22,798.00. PAYG 13,370.00. Estimated 9,428.00 payable.
+context:
+  scaffold_script: place-files.sh
