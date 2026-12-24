@@ -115,5 +115,36 @@
       "section": "2025-26, singles",
       "accessed": null
     }
+  },
+  "study_loan_repayment": {
+    "_note": "repayment = base + rate x (repayment income - over), using the last tier whose 'from' is not above repayment income. From 2025-26 only the income above the threshold is charged, except in the top tier. TO CHECK: one search summary gave 69,528 as the 2025-26 threshold; another ATO result lists that figure under 2026-27. Confirm 67,000 on the page. Also check the rounding rules.",
+    "tiers": [
+      {
+        "from": "67001",
+        "over": "67000",
+        "base": "0",
+        "rate": "0.15"
+      },
+      {
+        "from": "125001",
+        "over": "125000",
+        "base": "8700",
+        "rate": "0.17"
+      },
+      {
+        "from": "179286",
+        "over": "0",
+        "base": "0",
+        "rate": "0.10"
+      }
+    ],
+    "income_rounding": "floor_dollar",
+    "result_rounding": "half_up_cent",
+    "source": {
+      "title": "TO CHECK: Study and training loan repayment thresholds and rates",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds",
+      "section": "2025-26",
+      "accessed": null
+    }
   }
 }

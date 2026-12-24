@@ -130,8 +130,11 @@ C. No, or extras-only cover
 D. Not sure
 E. Write my own answer: ______
 
-Q: Did the client have a study or training support loan (for example HELP) at any time during the year?
-A. Yes
-B. No, confirmed by the agent
-C. Not sure
-D. Write my own answer: ______
+Q: Did the client have a study or training support loan (for example HELP) during the year?
+A. Yes (please send the ATO loan account balance, with identifiers masked)
+B. No, never had one
+C. It has been fully repaid (please send the ATO loan account showing this)
+D. Not sure. I'll check the ATO loan account.
+E. Write my own answer: ______
+
+If a document contradicts the client's answer, name the document in the question.

@@ -1,6 +1,16 @@
 # Changelog
 
-"V1 scope" in the skill means the currently supported set of cases. From 1.3 that is one or more jobs, with or without Australian bank interest.
+"V1 scope" in the skill means the currently supported set of cases. From 1.4 that is one or more jobs, with or without Australian bank interest or a study loan.
+
+## 1.4 (unreleased)
+
+- **HELP and other study loans.** Calculates the compulsory repayment for a single client, using the selected year's method and repayment income (including reportable super and fringe benefits).
+- **Missing loan facts.** The refund figure is withheld if the loan, its balance or the year's rule isn't established.
+- **Clearer incomplete cases.** When the result is withheld, the ledger no longer prints a tax subtotal beside tax withheld, because the two read as a refund.
+- Three new test cases and 15 more calculator tests (84 in total). Results are in the README.
+- Draft study loan rules for 2024-25 and 2025-26. They are unsigned: an agent must check them.
+
+**Changed inputs.** Add a `study_loan` block (see `references/study-loans.md`). The 1.3 style, `"study_loan": "verified_not_applicable"` under `other_components`, still works. With neither, the refund figure is withheld.
 
 ## 1.3 (unreleased)
 

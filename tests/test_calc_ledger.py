@@ -562,5 +562,123 @@ class TestEmployment(LedgerTestCase):
         self.refuse(self.case(statement(payg_withheld="40000.01")), "more than gross")
 
 
+
+def whole_income_rule():
+    """Fictional rates shaped like the years when one rate applied to the whole income."""
+    return {"tiers": [{"from": "54435", "over": "0", "base": "0", "rate": "0.01"},
+                      {"from": "62851", "over": "0", "base": "0", "rate": "0.02"}],
+            "income_rounding": "floor_dollar", "result_rounding": "half_up_cent",
+            "source": {"title": "Test", "url": "https://www.ato.gov.au/test", "section": "2024-25", "accessed": "2026-12-24"}}
+
+
+def marginal_rule():
+    """Fictional rates shaped like 2025-26: only the excess is charged, except in the top tier."""
+    return {**whole_income_rule(),
+            "tiers": [{"from": "67001", "over": "67000", "base": "0", "rate": "0.15"},
+                      {"from": "125001", "over": "125000", "base": "8700", "rate": "0.17"},
+                      {"from": "179286", "over": "0", "base": "0", "rate": "0.10"}]}
+
+
+class TestStudyLoan(LedgerTestCase):
+    LOAN = {"has_loan": True, "balance": "50000", "evidence": "04/loan.md", "other_repayment_income_confirmed_none": True}
+
+    def rates(self, rule):
+        return {**base_rates(), "study_loan_repayment": rule}
+
+    def case(self, gross, payg="0", medicare=None, **facts):
+        case = simple_case(gross, payg, medicare={**MEDICARE, "days_without_hospital_cover": 0, **(medicare or {})},
+                           study_loan={**self.LOAN, **facts})
+        del case["other_components"]["study_training_loan_repayment"]
+        return case
+
+    def repayment(self, gross, rule=None, **kw):
+        return self.line(self.ok(self.rates(rule or marginal_rule()), self.case(gross, **kw)), "Study loan repayment")
+
+    def assert_withheld(self, data, text):
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_marginal_year_charges_only_the_excess(self):
+        self.assertEqual(self.repayment("90000"), "3450.00")
+
+    def test_whole_income_year_charges_everything(self):
+        self.assertEqual(self.repayment("62851", whole_income_rule()), "1257.02")
+
+    def test_tier_boundaries(self):
+        for gross, expected in (("67000.99", None), ("67001", "0.15"), ("125000", "8700.00"),
+                                ("125001", "8700.17"), ("179285", "17928.45"), ("179286", "17928.60")):
+            with self.subTest(gross=gross):
+                self.assertEqual(self.repayment(gross), expected)
+
+    def test_reportable_amounts_count_towards_repayment_income(self):
+        self.assertEqual(self.repayment("60000", medicare={"reportable_super_contributions": "9000", "reportable_fringe_benefits": "1000"}), "450.00")
+
+    def test_repayment_is_added_to_the_liability(self):
+        without = self.ok(self.rates(marginal_rule()), self.case("90000", "25000", has_loan=False))
+        data = self.ok(self.rates(marginal_rule()), self.case("90000", "25000"))
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(Decimal(without["estimated_refund_or_payable"]) - Decimal(data["estimated_refund_or_payable"]), Decimal("3450"))
+
+    def test_no_loan_needs_no_rule(self):
+        data = self.ok(base_rates(), self.case("90000", has_loan=False))
+        self.assertEqual(data["blockers"], [])
+
+    def test_unsettled_facts_withhold_the_result(self):
+        for facts, text in (({"has_loan": None}, "loan not established"), ({"balance": None}, "balance not established"),
+                            ({"evidence": ""}, "no evidence"), ({"balance": "3449.99"}, "less than the calculated"),
+                            ({"other_repayment_income_confirmed_none": None}, "repayment income not established"),
+                            ({"medicare": {"spouse_or_dependants": True}}, "low family income"),
+                            ({"medicare": {"reportable_super_contributions": None}}, "repayment income not established")):
+            with self.subTest(facts=facts):
+                self.assert_withheld(self.ok(self.rates(marginal_rule()), self.case("90000", **facts)), text)
+
+    def test_balance_equal_to_the_repayment_is_enough(self):
+        self.assertEqual(self.repayment("90000", balance="3450.00"), "3450.00")
+
+    def test_unknown_loan_does_not_matter_below_the_threshold(self):
+        self.assertEqual(self.ok(self.rates(marginal_rule()), self.case("60000", has_loan=None))["blockers"], [])
+
+    def test_missing_rule_for_the_year_withholds_the_result(self):
+        self.assert_withheld(self.ok(base_rates(), self.case("90000")), "no study loan rule for 2024-25")
+
+    def test_missing_block_is_not_no_loan(self):
+        case = self.case("90000")
+        del case["study_loan"]
+        self.assert_withheld(self.ok(self.rates(marginal_rule()), case), "facts not supplied")
+
+    def test_old_style_marker(self):
+        case = simple_case("90000")
+        case["other_components"]["study_training_loan_repayment"] = "calculated"
+        self.stopped(base_rates(), case, "has no amount")
+        case["study_loan"] = self.LOAN
+        self.stopped(base_rates(), case, "not other_components")
+
+    def test_unusable_rules_are_refused(self):
+        backwards = {**marginal_rule(), "tiers": marginal_rule()["tiers"][::-1]}
+        self.stopped(self.rates(backwards), self.case("90000"), "ascending order")
+        above_start = {**marginal_rule(), "tiers": [{"from": "67001", "over": "68000", "base": "0", "rate": "0.15"}]}
+        self.stopped(self.rates(above_start), self.case("90000"), "not usable")
+        no_rounding = {**marginal_rule(), "income_rounding": None}
+        self.stopped(self.rates(no_rounding), self.case("90000"), "rounding method")
+
+    def test_draft_rates_have_usable_tiers(self):
+        for path, gross, expected in ((DRAFT_RATES[0], "72000", "2160.00"), (DRAFT_RATES[1], "72000", "750.00")):
+            with self.subTest(path=path.name):
+                draft = json.loads(path.read_text())["study_loan_repayment"]
+                draft["source"]["accessed"] = "2026-12-24"
+                self.assertEqual(self.repayment(gross, draft), expected)
+
+    def test_withheld_markdown_shows_no_subtotal_or_withholding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rates, case = Path(tmp) / "r.json", Path(tmp) / "c.json"
+            rates.write_text(json.dumps(self.rates(marginal_rule())))
+            case.write_text(json.dumps(self.case("90000", "21987.65", has_loan=None)))
+            out = subprocess.run([sys.executable, str(SCRIPT), "--params", str(rates), "--case", str(case)],
+                                 capture_output=True, text=True, check=True).stdout
+        self.assertIn("withheld", out)
+        self.assertNotIn("21,987.65", out)
+        self.assertNotIn("Subtotal", out)
+
+
 if __name__ == "__main__":
     unittest.main()

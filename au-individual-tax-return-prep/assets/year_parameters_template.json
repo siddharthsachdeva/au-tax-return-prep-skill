@@ -103,5 +103,24 @@
       "section": null,
       "accessed": null
     }
+  },
+  "study_loan_repayment": {
+    "_note": "repayment = base + rate x (repayment income - over), using the last tier whose 'from' is not above repayment income. Set 'over' to 0 where the year's rule charges the whole income. List tiers in ascending order.",
+    "tiers": [
+      {
+        "from": null,
+        "over": null,
+        "base": null,
+        "rate": null
+      }
+    ],
+    "income_rounding": null,
+    "result_rounding": null,
+    "source": {
+      "title": null,
+      "url": null,
+      "section": null,
+      "accessed": null
+    }
   }
 }

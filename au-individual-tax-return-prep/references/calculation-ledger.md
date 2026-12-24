@@ -11,7 +11,7 @@ Pause dependent calculations until each input is either established or explicitl
    - **Bank interest** (`references/interest.md`): every account, the client's share, and any TFN tax withheld.
 5. **Separate fields** for allowances, reportable fringe benefits, reportable employer super contributions and unusual payments. Identify each one; don't add them blindly to gross wages. Keep ordinary employer super separate from taxable salary.
 6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant.
-7. **Medicare and related facts** (`references/medicare.md`): entitlement or exemption, spouse/dependants, days without hospital cover, reportable fringe benefits and super, and study/training loan debt, as needed to settle every applicable component. A simple case doesn't make these irrelevant.
+7. **Medicare and related facts** (`references/medicare.md`): entitlement or exemption, spouse/dependants, days without hospital cover, reportable fringe benefits and super, and study loans (`references/study-loans.md`), as needed to settle every applicable component. A simple case doesn't make these irrelevant.
 
 ### Evidence quality checks
 
@@ -31,12 +31,13 @@ For each line, show the **inputs, formula, result, rounding applied and source/e
 | 5 | Less: low income tax offset | Within its verified limits and treatment (for example, it can't reduce tax below nil or be refundable, if that is what the year's rules say) |
 | 6 | Medicare levy | Verified rate plus any verified low-income reduction or shade-in. Don't apply a flat percentage automatically. |
 | 6a | Medicare levy surcharge | Calculated for a single client with no dependants; otherwise *not applicable* or *unresolved* |
+| 6b | Study loan repayment | Set by repayment income, using the selected year's method |
 | 7 | Other required components | Each one marked *calculated*, *verified not applicable*, or *unresolved / outside v1* |
 | 8 | Total estimated liability | **Only** when every required component is resolved |
 | 9 | Less: PAYG withholding and TFN tax withheld from interest | Shown separately. No double counting |
 | 10 | Estimated refund (or amount payable) | **Only** if the case is complete enough |
 
-If any material component is unresolved, show the verified subtotals and the blocker, and **don't** present a final net refund or debt figure.
+If any material component is unresolved, show the verified lines and the blocker, and **don't** present a final net refund or debt figure. Leave out line 9 and any tax subtotal: see "When the result is withheld" in `references/review-pack.md`.
 
 ## Arithmetic
 
@@ -71,13 +72,15 @@ python scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_i
     "reportable_super_contributions": "0.00",
     "other_mls_income_confirmed_none": true
   },
-  "other_components": {"study_loan": "verified_not_applicable"}
+  "study_loan": {"has_loan": false},
+  "other_components": {"private_health_insurance_rebate_adjustment": "verified_not_applicable"}
 }
 ```
 
 - Any `other_components` value other than `verified_not_applicable` or `calculated` blocks the final net figure.
 - **`employment`** replaces `gross_salary_wages` and `payg_withheld` when there is more than one income statement: see `references/employment.md`.
 - **`interest`** covers bank interest: each field is explained in `references/interest.md`. A missing block withholds the final figure, because blank is not "none".
+- **`study_loan`** covers HELP and similar loans: see `references/study-loans.md`. A missing block withholds the final figure.
 - **`medicare`** settles both the levy and the surcharge. Each field is explained in `references/medicare.md`. Use `null` for anything not established: a missing block or fact blocks the final figure whenever it could change the answer. Don't repeat these items under `other_components`.
 
 ## Reconciliation and cross-checks

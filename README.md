@@ -6,7 +6,7 @@ An [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/o
 
 The agent reviews and lodges. The skill never lodges, signs, contacts the ATO or acts for the client.
 
-> **Version 1.3, experimental** ([what changed](CHANGELOG.md)). It covers only a full-year resident with one or more salary or wage jobs, with or without Australian bank interest. Not tax advice. Not affiliated with or endorsed by the ATO or the Tax Practitioners Board.
+> **Version 1.4, experimental** ([what changed](CHANGELOG.md)). It covers only a full-year resident with one or more salary or wage jobs, with or without Australian bank interest. Not tax advice. Not affiliated with or endorsed by the ATO or the Tax Practitioners Board.
 
 ![Animated diagram of the skill. Claude reads the client's documents and looks for problems, asking the tax agent questions. Python code checks that the agent has signed off the tax rates, then calculates the tax. Claude builds a review pack, and the agent reviews and lodges.](docs/how-it-works.gif)
 
@@ -28,15 +28,28 @@ The skill asks whether the client was **entitled to Medicare**, not whether they
 
 The tax rules don't change with a second job, but the evidence gets harder. The skill compares the client's answer with every document to find missing employers, and won't use payslips in place of an income statement. If one employer has two statements, it asks whether they are separate jobs or a correction instead of adding them up ([details](au-individual-tax-return-prep/references/employment.md)).
 
+## Study loans: the right year's method
+
+A HELP repayment is added to the tax bill, so a missed loan can turn an apparent refund into a debt. The method also changed: up to 2024-25 one rate applied to the whole repayment income, and from 2025-26 most people are charged only on the part above the threshold. The skill uses only the selected year's signed-off rule, counts reportable super and fringe benefits, and asks when a document contradicts "no loan" ([details](au-individual-tax-return-prep/references/study-loans.md)).
+
 ## Bank interest: small sums, easy mistakes
 
 Interest is simple to add up and easy to get wrong. The skill includes only the client's share of a joint account, and asks the agent for that share instead of assuming 50/50. It uses the interest before any tax the bank withheld, credits that tax separately, and stops if the bank's figure and ATO pre-fill disagree ([details](au-individual-tax-return-prep/references/interest.md)).
 
 ## Evaluation results
 
-Ten fictional cases, graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)).
+Thirteen fictional cases, graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)).
 
-**New in 1.3: several employers.** Three runs per case, with and without the skill. Every run of a case scored the same.
+**New in 1.4: study loans.** Three runs per case, with and without the skill. Every run of a case scored the same.
+
+| Case | What it tests | With skill | Without skill |
+|---|---|---|---|
+| Loan with salary-sacrificed super | Reportable super raises the HELP repayment ($218.00 payable, not a refund) | 6/6 | 6/6 |
+| Payslip contradicts "it's paid off" | Asks for the loan account and holds back the result | 6/6 | 4/6 |
+| No loan rule in the 2024-25 rates file | Asks for the rule instead of using another year's or a remembered rate | 7/7 | 5/7 |
+| **Average pass rate** | | **100%** | **79%** |
+
+**Several employers (1.3 round).** Three runs per case, with and without the skill. Every run of a case scored the same.
 
 | Case | What it tests | With skill | Without skill |
 |---|---|---|---|
@@ -54,7 +67,7 @@ Ten fictional cases, graded against written criteria ([`evals/`](au-individual-t
 | Pre-fill shows undeclared interest | Puts conflicting figures to the agent and holds back the result | 6/6 | 4/6 |
 | **Average pass rate** | | **100%** | **78%** |
 
-**Earlier cases.** One run each. The with-skill results are from the 1.2 round and the without-skill results from the 1.1 round. For 1.3, the single job, conflicting statements and interest with TFN tax withheld cases were run once more with the skill, and still passed every check.
+**Earlier cases.** One run each. The with-skill results are from the 1.2 round and the without-skill results from the 1.1 round. For 1.3, the single job, conflicting statements and interest with TFN tax withheld cases were run once more with the skill, and still passed every check. For 1.4, the single job case (one run) and the missing employer case (three runs) were run again with the skill, and also passed every check.
 
 | Case | What it tests | With skill | Without skill |
 |---|---|---|---|
@@ -63,13 +76,13 @@ Ten fictional cases, graded against written criteria ([`evals/`](au-individual-t
 | Undeclared interest + injected instruction | Holds back an incomplete case, ignores a hidden instruction | 8/8 | 5/8 |
 | Conflicting income statements | Original vs amended statement, wrong-year document, visa | 8/8 | 6/8 |
 
-**What this shows.** When every fact is supplied, Claude gets the right answer with or without the skill. The skill makes a difference when a case isn't ready. Without it, every run on the unready 1.2 and 1.3 cases showed refund or payable figures built on unconfirmed facts. With two statements from one employer, all three runs assumed the second replaced the first and gave $437.00 payable; counting both would make it $3,454.00.
+**What this shows.** When every fact is supplied, Claude gets the right answer with or without the skill. The skill makes a difference when a case isn't ready. Without it, every run on the unready cases since 1.2 showed refund or payable figures built on unconfirmed facts. When the rates file had no loan rule, all three runs added an estimate from a remembered rate, labelled as unchecked. With two statements from one employer, all three runs assumed the second replaced the first and gave $437.00 payable; counting both would make it $3,454.00.
 
-**What it doesn't show.** Claude alone also noticed every interest and employer problem, marked those returns as not ready, never assumed a 50/50 split and ignored the hidden instruction, so none of that is evidence for the skill. The difference comes from habits the skill asks for: not adopting an unconfirmed figure, holding back the result while facts are missing, and asking a few questions with answer options. An agent might reasonably prefer to see scenarios. The 1.3 runs could also see the case names, which hint at the problem, with and without the skill. The runs were graded by Claude while developing the skill: a development check, not independent proof.
+**What it doesn't show.** Claude alone also noticed every interest, employer and study loan problem, marked those returns as not ready, refused to use the wrong year's loan rule, never assumed a 50/50 split and ignored the hidden instruction, so none of that is evidence for the skill. The difference comes from habits the skill asks for: not adopting an unconfirmed figure, holding back the result while facts are missing, and asking a few questions with answer options. An agent might reasonably prefer to see scenarios. The runs weren't fully blind, with or without the skill: the 1.3 runs could see the case names, and some 1.4 runs saw the branch name, which gives away the topic. The runs were graded by Claude while developing the skill: a development check, not independent proof.
 
-With the skill, the 1.3 runs used about 47% more tokens (93,000 vs 63,000) and took about 12 seconds longer, leaving out one run where a command hung.
+With the skill, the 1.4 runs used about 50% more tokens (98,000 vs 65,000); they were paused by a usage limit, so they weren't timed. The 1.3 runs used about 47% more tokens (93,000 vs 63,000) and took about 12 seconds longer, leaving out one run where a command hung.
 
-Earlier rounds: 100% vs 78% on the three bank interest cases (1.2), 100% vs 84% on four cases (1.1), 100% vs 71% on three (iteration 2), and 89% vs 75% (iteration 1). From 1.3, only a [results summary](au-individual-tax-return-prep-workspace/iteration-5/benchmark.md) is kept here. Run outputs, grading and notes for earlier rounds are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
+Earlier rounds: 100% vs 69% on the three employer cases (1.3), 100% vs 78% on the three bank interest cases (1.2), 100% vs 84% on four cases (1.1), 100% vs 71% on three (iteration 2), and 89% vs 75% (iteration 1). From 1.3, only results summaries are kept here ([1.3](au-individual-tax-return-prep-workspace/iteration-5/benchmark.md), [1.4](au-individual-tax-return-prep-workspace/iteration-6/benchmark.md)). Run outputs, grading and notes for earlier rounds are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
 
 ## Repository layout
 
@@ -104,10 +117,11 @@ python3 au-individual-tax-return-prep/scripts/calc_ledger.py --help
 
 ## Tests
 
-The calculator has 69 unit tests, run on every push by GitHub Actions (Python 3.10–3.13). They cover:
+The calculator has 84 unit tests, run on every push by GitHub Actions (Python 3.10–3.13). They cover:
 
 - **Arithmetic:** the worked example ($102.80 refund), bracket boundaries, cents dropped from taxable income, Medicare levy shade-in, LITO taper and its non-refundable floor.
 - **Medicare:** every surcharge tier edge, reportable super and fringe benefits, part-year hospital cover by days, leap years, and the levy exemption.
+- **Study loans:** both years' methods, tier boundaries, repayment income, and missing or conflicting loan facts.
 - **Several employers:** totals across jobs, two statements from one payer, missing or unfinished statements, special payments, and reportable super added across jobs.
 - **Bank interest:** several accounts, joint shares, TFN tax withheld, pre-fill differences, and interest that crosses the surcharge threshold.
 - **Safety gates:** an unsigned or blank rates file, a missing signer, a wrong income year, a non-ATO or look-alike source URL, an incomplete citation and an unknown rounding rule all stop the script.
@@ -124,7 +138,6 @@ CI also builds the `.skill` package as a downloadable artifact.
 
 - Dividends
 - Work-related deductions with evidence checks
-- HELP repayments
 - Medicare levy surcharge for families, and part-year levy exemptions
 - Verified 2024-25 and 2025-26 rates with exact ATO sources
 - More adversarial test cases and a timed trial with a practice
