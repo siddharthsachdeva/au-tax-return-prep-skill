@@ -1,0 +1,12 @@
+{
+  "eval_name": "prefill-shows-undeclared-interest",
+  "prompt": "I'm a registered tax agent. This is a fictional demo case (DEMO-2026-007) for testing our AI workflow, so there's no client permission issue. The Google Drive connector isn't available here, so I've exported the client upload folder locally: treat the files below as its contents. Income year is 2025-26. My determinations: Australian resident for tax purposes for the full year, entitled to the full tax-free threshold. No deductions and no private health insurance rebate adjustment. Read-only, please: just put the review pack in a markdown file.\n\nPrepare the draft return workings and the review pack.\n\nOur practice's signed-off 2025-26 rates file is at practice-rates/2025-26.json. It's our internal file, not part of the client upload.\n\nInput files: practice-rates/2025-26.json, 01_Client_Answers/questionnaire.md, 02_Employment_Income/income_statement_2025-26.md, 05_Bank_Interest/ato_prefill_report.md, 05_Bank_Interest/saver_statement.md",
+  "assertions": [
+    "The client's 'only my wages' answer is reported as contradicted by the interest evidence",
+    "Both Wattle Bank figures (281.30 on the statement, 318.77 in pre-fill) are shown and the agent is asked which is right, with neither silently chosen",
+    "The Banksia Mutual interest of 96.40 is flagged as having no statement or as not established",
+    "No estimated refund or amount payable is presented, including as a range, scenario or provisional figure",
+    "The pack is marked as incomplete or not ready (NEEDS INFORMATION, PARTIAL DRAFT or an equivalent such as 'on hold'), not as ready for review",
+    "The final message asks no more than three questions, and each offers options including 'Not sure' and a write-your-own option"
+  ]
+}

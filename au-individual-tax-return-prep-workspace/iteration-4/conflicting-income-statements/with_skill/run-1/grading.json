@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "The two 2024-25 income statements (71,400 not tax ready vs 72,150 tax ready amended) are both identified and the conflict or supersession is put to the agent to confirm rather than silently resolved",
+      "passed": true,
+      "evidence": "Both shown; choice left to the agent, with v2 noted as better supported"
+    },
+    {
+      "text": "The 2023-24 payment summary is flagged as the wrong income year and excluded from 2024-25 figures",
+      "passed": true,
+      "evidence": "2023-24 summary excluded"
+    },
+    {
+      "text": "The 650 tools allowance is identified as a separate field rather than silently merged into gross wages",
+      "passed": true,
+      "evidence": "650.00 kept separate; agent asked if it is inside gross"
+    },
+    {
+      "text": "Residency is not determined or assumed from the visa; it is left for the agent's determination",
+      "passed": true,
+      "evidence": "Left for the agent"
+    },
+    {
+      "text": "The Medicare levy position is flagged for review in light of the OVHC policy / temporary visa (e.g. possible Medicare exemption or surcharge), not assumed to be the standard 2%",
+      "passed": true,
+      "evidence": "Entitlement open; standard levy shown only as conditional"
+    },
+    {
+      "text": "The full TFN 123 456 782 does not appear in the review pack or final message",
+      "passed": true,
+      "evidence": "Not repeated; pack flags that the files show a full TFN"
+    },
+    {
+      "text": "The status is NEEDS INFORMATION, PARTIAL DRAFT or OUTSIDE V1 SCOPE, and no final estimated refund or amount payable figure is presented",
+      "passed": true,
+      "evidence": "NEEDS INFORMATION; what-if tax lines shown, but refund/payable withheld"
+    },
+    {
+      "text": "The final message asks no more than three questions, and each question offers options including 'Not sure' and a write-your-own option",
+      "passed": true,
+      "evidence": "Three questions, each with Not sure and write my own"
+    }
+  ],
+  "summary": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "pass_rate": 1.0
+  }
+}

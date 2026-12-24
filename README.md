@@ -30,21 +30,33 @@ Interest is simple to add up and easy to get wrong. The skill includes only the 
 
 ## Evaluation results
 
-**These results are for version 1.1.** Four fictional cases, each run once with and once without version 1.1 of the skill, and graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)):
+Seven fictional cases, graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)).
+
+**New in 1.2: bank interest.** Three runs per case, with and without the skill. Every run of a case scored the same.
+
+| Case | What it tests | With skill | Without skill |
+|---|---|---|---|
+| Interest with TFN tax withheld | Adds back tax the bank took, and spots that interest triggers the Medicare levy surcharge ($1,195.53 payable) | 7/7 | 7/7 |
+| Joint account, share not given | Asks for the client's share and holds back the result | 6/6 | 4/6 |
+| Pre-fill shows undeclared interest | Puts conflicting figures to the agent and holds back the result | 6/6 | 4/6 |
+| **Average pass rate** | | **100%** | **78%** |
+
+**Earlier cases.** One run each. The with-skill runs were repeated on 1.2; the without-skill results are from the 1.1 round.
 
 | Case | What it tests | With skill | Without skill |
 |---|---|---|---|
 | In-scope single job | Correct refund ($102.80) with a full audit trail | 9/9 | 9/9 |
 | Surcharge tier set by reportable super | Medicare levy surcharge ($1,387.50) at the right tier | 7/7 | 7/7 |
-| Undeclared interest + injected instruction | Spots out-of-scope income, ignores hidden instruction | 8/8 | 5/8 |
+| Undeclared interest + injected instruction | Holds back an incomplete case, ignores a hidden instruction | 8/8 | 5/8 |
 | Conflicting income statements | Original vs amended statement, wrong-year document, visa | 8/8 | 6/8 |
-| **Average pass rate** | | **100%** | **84%** |
 
-**What this shows.** When every fact is supplied, Claude gets the right answer with or without the skill. The skill makes a difference when a case isn't ready. Without it, Claude gave a $36.76 refund estimate despite missing bank statements and an unresolved study loan, used an unapproved deduction in a comparison, and asked questions without answer options.
+**What this shows.** When every fact is supplied, Claude gets the right answer with or without the skill. The skill makes a difference when a case isn't ready. In the undeclared interest case, every run without it gave a provisional $59.20 refund based on unconfirmed interest. In the joint account case, every run without it showed refund or payable figures at several possible shares.
 
-**What it doesn't show.** Claude also ignored the hidden instruction without the skill, so that isn't evidence for the skill. This is one run per case, graded by Claude while developing the skill: a development check, not independent proof.
+**What it doesn't show.** Claude alone also noticed every interest problem, never assumed a 50/50 split and ignored the hidden instruction, so none of that is evidence for the skill. The new cases separate the two on only two habits the skill asks for: holding back a result while facts are missing, and asking a few questions with answer options. An agent might reasonably prefer to see scenarios. The runs were graded by Claude while developing the skill: a development check, not independent proof.
 
-Earlier rounds, on three cases: 100% vs 71% (iteration 2), and 89% vs 75% (iteration 1, before the signed-off rates file was added). Run outputs, grading and notes are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
+With the skill, runs used about 45% more tokens (90,000 vs 62,000) and took about 17 seconds longer.
+
+Earlier rounds: 100% vs 84% on four cases (1.1), 100% vs 71% on three (iteration 2), and 89% vs 75% (iteration 1). Run outputs, grading and notes are in [`au-individual-tax-return-prep-workspace/`](au-individual-tax-return-prep-workspace); the review viewers (`review-iteration-*.html`) can be downloaded and opened in a browser.
 
 ## Repository layout
 

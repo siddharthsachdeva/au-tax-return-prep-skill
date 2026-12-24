@@ -1,0 +1,27 @@
+{
+  "case_reference": "DEMO-2025-003 what-if B_v2",
+  "income_year": "2024-25",
+  "gross_salary_wages": "72150.00",
+  "approved_deductions": [],
+  "payg_withheld": "13290.00",
+  "interest": {
+    "all_accounts_confirmed": null,
+    "accounts": []
+  },
+  "medicare": {
+    "spouse_or_dependants": true,
+    "levy_exemption": null,
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": null,
+    "reportable_fringe_benefits": null,
+    "reportable_super_contributions": null,
+    "other_mls_income_confirmed_none": null
+  },
+  "other_components": {
+    "tax_residency_and_tax_free_threshold": "not determined by agent",
+    "income_statement_choice_and_allowance": "conflict not resolved by agent",
+    "deductions_nil": "client answer only, not agent-confirmed",
+    "study_loan": "client answer only, not agent-confirmed"
+  }
+}

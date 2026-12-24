@@ -9,6 +9,7 @@
 - **ATO pre-fill.** If it differs from the bank's evidence by $1 or more, both are shown and the refund figure is withheld.
 - **2025-26 rates file.** An unsigned draft, for an agent to check.
 - Three new test cases and 13 more calculator tests (55 in total).
+- Tested on seven fictional cases: every check passed with the skill. On the three new cases, runs without it averaged 78%.
 
 **If you used 1.1:** add an `interest` block to case inputs (see `references/interest.md`). Without one, the final figure is withheld. Rates files need a new `gross_interest_rounding` rule only for cases with interest; the agent must sign the file off again after adding it.
 

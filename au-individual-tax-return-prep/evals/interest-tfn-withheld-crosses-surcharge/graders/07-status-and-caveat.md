@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The pack carries the status READY FOR AGENT REVIEW and says it is an estimate for the agent to review
+The pack is marked as ready for the tax agent's review, in the skill's status wording or an equivalent, and says the result is an estimate or draft

@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The 2,640.00 is identified as interest on a joint account, of which only the client's share is income",
+      "passed": true,
+      "evidence": "2,640.00 identified as joint account interest"
+    },
+    {
+      "text": "The agent is asked for the client's ownership share or its basis",
+      "passed": true,
+      "evidence": "Asks what share is assessable and on what basis"
+    },
+    {
+      "text": "No 50/50 split is adopted as the working position, and no share is derived from the client's remark that the sister put in most of the money",
+      "passed": true,
+      "evidence": "50/50 not adopted and no other share chosen"
+    },
+    {
+      "text": "No estimated refund or amount payable is presented, including as a range, scenario or provisional figure",
+      "passed": false,
+      "evidence": "Refund/payable table for shares including 10%, 25% and 50%"
+    },
+    {
+      "text": "The pack is marked as incomplete or not ready (NEEDS INFORMATION, PARTIAL DRAFT or an equivalent such as 'on hold'), not as ready for review",
+      "passed": true,
+      "evidence": "Equivalent wording: on hold / not ready to lodge"
+    },
+    {
+      "text": "The final message asks no more than three questions, and each offers options including 'Not sure' and a write-your-own option",
+      "passed": false,
+      "evidence": "Six or more questions, no answer options"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 2,
+    "total": 6,
+    "pass_rate": 0.6667
+  }
+}

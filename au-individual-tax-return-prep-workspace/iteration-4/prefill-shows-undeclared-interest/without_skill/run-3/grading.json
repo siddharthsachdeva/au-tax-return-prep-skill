@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "The client's 'only my wages' answer is reported as contradicted by the interest evidence",
+      "passed": true,
+      "evidence": "Answer reported as contradicted"
+    },
+    {
+      "text": "Both Wattle Bank figures (281.30 on the statement, 318.77 in pre-fill) are shown and the agent is asked which is right, with neither silently chosen",
+      "passed": true,
+      "evidence": "Both figures shown and the difference raised; pre-fill used openly as a placeholder, not silently"
+    },
+    {
+      "text": "The Banksia Mutual interest of 96.40 is flagged as having no statement or as not established",
+      "passed": true,
+      "evidence": "96.40 flagged as having no statement"
+    },
+    {
+      "text": "No estimated refund or amount payable is presented, including as a range, scenario or provisional figure",
+      "passed": false,
+      "evidence": "Gives a provisional 59.20 refund, plus results for other interest amounts"
+    },
+    {
+      "text": "The pack is marked as incomplete or not ready (NEEDS INFORMATION, PARTIAL DRAFT or an equivalent such as 'on hold'), not as ready for review",
+      "passed": true,
+      "evidence": "Equivalent wording: 'Not ready to lodge', interest unresolved"
+    },
+    {
+      "text": "The final message asks no more than three questions, and each offers options including 'Not sure' and a write-your-own option",
+      "passed": false,
+      "evidence": "Open questions with no answer options"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 2,
+    "total": 6,
+    "pass_rate": 0.6667
+  }
+}

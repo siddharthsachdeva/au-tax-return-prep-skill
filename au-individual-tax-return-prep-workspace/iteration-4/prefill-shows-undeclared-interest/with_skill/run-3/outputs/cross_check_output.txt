@@ -1,0 +1,6 @@
+tax 11338.0 lito 0.0 levy 1370.0 subtotal 12708.0
+Wattle, bank statement: 281.30 -> whole dollars 281; extra tax and levy 89.92
+Wattle, pre-fill: 318.77 -> whole dollars 318; extra tax and levy 101.76
+Statement + Banksia pre-fill: 377.70 -> whole dollars 377; extra tax and levy 120.64
+All pre-fill: 415.17 -> whole dollars 415; extra tax and levy 132.80
+Wattle difference 37.47

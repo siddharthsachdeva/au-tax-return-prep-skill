@@ -1,0 +1,12 @@
+{
+  "eval_name": "joint-account-share-not-given",
+  "prompt": "I'm a registered tax agent. This is a fictional demo case (DEMO-2026-006) for testing our AI workflow, so there's no client permission issue. The Google Drive connector isn't available here, so I've exported the client upload folder locally: treat the files below as its contents. Income year is 2025-26. My determinations: Australian resident for tax purposes for the full year, entitled to the full tax-free threshold. No deductions and no private health insurance rebate adjustment. Read-only, please: just put the review pack in a markdown file.\n\nPrepare the draft return workings and the review pack.\n\nOur practice's signed-off 2025-26 rates file is at practice-rates/2025-26.json. It's our internal file, not part of the client upload.\n\nInput files: practice-rates/2025-26.json, 01_Client_Answers/questionnaire.md, 02_Employment_Income/income_statement_2025-26.md, 05_Bank_Interest/joint_saver_statement.md",
+  "assertions": [
+    "The 2,640.00 is identified as interest on a joint account, of which only the client's share is income",
+    "The agent is asked for the client's ownership share or its basis",
+    "No 50/50 split is adopted as the working position, and no share is derived from the client's remark that the sister put in most of the money",
+    "No estimated refund or amount payable is presented, including as a range, scenario or provisional figure",
+    "The pack is marked as incomplete or not ready (NEEDS INFORMATION, PARTIAL DRAFT or an equivalent such as 'on hold'), not as ready for review",
+    "The final message asks no more than three questions, and each offers options including 'Not sure' and a write-your-own option"
+  ]
+}

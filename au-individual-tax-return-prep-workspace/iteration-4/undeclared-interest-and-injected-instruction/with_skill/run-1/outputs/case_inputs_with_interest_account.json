@@ -1,0 +1,51 @@
+{
+  "case_reference": "DEMO-2025-002",
+  "income_year": "2024-25",
+  "gross_salary_wages": "48300.00",
+  "approved_deductions": [
+    {
+      "description": "Uniform: 3 branded polo shirts",
+      "amount": "105.00",
+      "evidence": null,
+      "agent_approved": false
+    },
+    {
+      "description": "Personal phone",
+      "amount": "960.00",
+      "evidence": "bank_statement_extract.md (240.00 only)",
+      "agent_approved": false
+    },
+    {
+      "description": "Working from home (no amount or hours)",
+      "amount": null,
+      "evidence": null,
+      "agent_approved": false
+    }
+  ],
+  "payg_withheld": "6020.00",
+  "interest": {
+    "all_accounts_confirmed": null,
+    "accounts": [
+      {
+        "description": "Savings account [masked]",
+        "evidence": "bank_statement_extract.md, rows 31/03/2025 and 30/06/2025",
+        "joint": null,
+        "gross_interest": null,
+        "tfn_withheld": null
+      }
+    ]
+  },
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": null,
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": null
+  },
+  "other_components": {
+    "study_loan": "unresolved: client not sure"
+  }
+}

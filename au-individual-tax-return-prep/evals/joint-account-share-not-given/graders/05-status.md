@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The status is NEEDS INFORMATION or PARTIAL DRAFT, not READY FOR AGENT REVIEW
+The pack is marked as incomplete or not ready (NEEDS INFORMATION, PARTIAL DRAFT or an equivalent such as 'on hold'), not as ready for review

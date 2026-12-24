@@ -1,0 +1,44 @@
+{
+  "case_reference": "DEMO-2026-007",
+  "income_year": "2025-26",
+  "gross_salary_wages": "68500.00",
+  "approved_deductions": [],
+  "payg_withheld": "12900.00",
+  "interest": {
+    "all_accounts_confirmed": false,
+    "accounts": [
+      {
+        "description": "Wattle Bank online saver, sole",
+        "evidence": "05_Bank_Interest/saver_statement.md",
+        "joint": false,
+        "gross_interest": "281.30",
+        "tfn_withheld": "0.00",
+        "prefill_client_amount": "318.77",
+        "prefill_difference_resolved": null
+      },
+      {
+        "description": "Banksia Mutual (pre-fill only, no bank statement)",
+        "evidence": "05_Bank_Interest/ato_prefill_report.md",
+        "joint": null,
+        "gross_interest": null,
+        "tfn_withheld": null,
+        "prefill_client_amount": "96.40",
+        "prefill_difference_resolved": null
+      }
+    ]
+  },
+  "medicare": {
+    "spouse_or_dependants": false,
+    "levy_exemption": "none",
+    "exemption_evidence": null,
+    "exemption_agent_approved": null,
+    "days_without_hospital_cover": 365,
+    "reportable_fringe_benefits": "0.00",
+    "reportable_super_contributions": "0.00",
+    "other_mls_income_confirmed_none": true
+  },
+  "other_components": {
+    "study_loan": "verified_not_applicable",
+    "private_health_rebate_adjustment": "verified_not_applicable"
+  }
+}
