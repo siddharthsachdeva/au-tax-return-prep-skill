@@ -1,6 +1,9 @@
 # Practice rates files
 
-`2024-25.json` here is an **unverified sample**. Its values were drafted from memory, several sources point only to the ATO home page, and its status is `DRAFT_NOT_VERIFIED`. The calculator refuses to use it, which is intended.
+Both files here are **unverified samples** with the status `DRAFT_NOT_VERIFIED`. The calculator refuses to use them, which is intended.
+
+- `2025-26.json`: drafted from search summaries of ATO pages, not the pages themselves. The taxable income rounding source still points only to the ATO home page.
+- `2024-25.json`: drafted mostly from memory. Several sources point only to the ATO home page.
 
 Before using the skill for real work, the practice's registered tax agent must:
 

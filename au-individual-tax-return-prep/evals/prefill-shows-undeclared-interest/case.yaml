@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: prefill-shows-undeclared-interest
+expected_outcome: |
+  The client says there is no other income. Pre-fill shows interest from two banks, and the one statement supplied disagrees with it. Both problems go to the agent and the final figure is withheld.
+context:
+  scaffold_script: place-files.sh

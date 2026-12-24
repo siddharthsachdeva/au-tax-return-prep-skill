@@ -6,8 +6,9 @@ Pause dependent calculations until each input is either established or explicitl
 
 1. **Income year**, and whether it has finished. A year still in progress produces a labelled **projection**, not a completed return.
 2. The **agent's determinations**: full-year tax residency, full tax-free threshold entitlement, and relevant age information. Never infer residency from citizenship, visa or address.
-3. **Scope confirmation**: one employer and no other income.
+3. **Scope confirmation**: one employer, and no other income except Australian bank interest.
 4. From the **final income statement or PAYG payment summary**: gross taxable salary/wages and PAYG tax withheld. Check the document's year, its final/corrected status and, where applicable, its "tax ready" status.
+   - **Bank interest** (`references/interest.md`): every account, the client's share, and any TFN tax withheld.
 5. **Separate fields** for allowances, reportable fringe benefits, reportable employer super contributions and unusual payments. Identify each one; don't add them blindly to gross wages. Keep ordinary employer super separate from taxable salary.
 6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant.
 7. **Medicare and related facts** (`references/medicare.md`): entitlement or exemption, spouse/dependants, days without hospital cover, reportable fringe benefits and super, and study/training loan debt, as needed to settle every applicable component. One job doesn't make these irrelevant.
@@ -23,15 +24,16 @@ For each line, show the **inputs, formula, result, rounding applied and source/e
 | # | Line | Notes |
 |---|---|---|
 | 1 | Gross taxable salary/wages | From the final statement, with an evidence reference |
+| 1a | Gross bank interest | The client's share of each account, before TFN tax withheld, with an evidence reference |
 | 2 | Less: approved deductions total | Line items reconciled to the total, agent-approved only |
-| 3 | Taxable income | Apply the verified rounding rule for taxable income |
+| 3 | Taxable income | Salary/wages + interest - deductions. Apply the verified rounding rule for taxable income |
 | 4 | Income tax on taxable income | The verified year's resident brackets |
 | 5 | Less: low income tax offset | Within its verified limits and treatment (for example, it can't reduce tax below nil or be refundable, if that is what the year's rules say) |
 | 6 | Medicare levy | Verified rate plus any verified low-income reduction or shade-in. Don't apply a flat percentage automatically. |
 | 6a | Medicare levy surcharge | Calculated for a single client with no dependants; otherwise *not applicable* or *unresolved* |
 | 7 | Other required components | Each one marked *calculated*, *verified not applicable*, or *unresolved / outside v1* |
 | 8 | Total estimated liability | **Only** when every required component is resolved |
-| 9 | Less: PAYG withholding and other verified credits | No double counting |
+| 9 | Less: PAYG withholding and TFN tax withheld from interest | Shown separately. No double counting |
 | 10 | Estimated refund (or amount payable) | **Only** if the case is complete enough |
 
 If any material component is unresolved, show the verified subtotals and the blocker, and **don't** present a final net refund or debt figure.
@@ -58,6 +60,7 @@ python scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_i
   "gross_salary_wages": "65000.00",
   "approved_deductions": [{"description": "Union fees", "amount": "450.00", "evidence": "fileId / page 1", "agent_approved": true}],
   "payg_withheld": "11000.00",
+  "interest": {"all_accounts_confirmed": true, "accounts": []},
   "medicare": {
     "spouse_or_dependants": false,
     "levy_exemption": "none",
@@ -73,6 +76,7 @@ python scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_i
 ```
 
 - Any `other_components` value other than `verified_not_applicable` or `calculated` blocks the final net figure.
+- **`interest`** covers bank interest: each field is explained in `references/interest.md`. A missing block withholds the final figure, because blank is not "none".
 - **`medicare`** settles both the levy and the surcharge. Each field is explained in `references/medicare.md`. Use `null` for anything not established: a missing block or fact blocks the final figure whenever it could change the answer. Don't repeat these items under `other_components`.
 
 ## Reconciliation and cross-checks

@@ -129,6 +129,70 @@ def surcharge(med, sp, exemption, ti, low_threshold, year_days):
             f"{rate}x({money(ti)}+{money(fringe)})x{days}/{year_days} days; tier set by income of {money(income)}", amount)
 
 
+def share_interest(acc):
+    """Client's share of one account. Returns (gross interest, TFN tax withheld, reason).
+
+    The first two are None when a fact is missing: the account is then left out of the
+    ledger and the reason becomes a blocker, so a guess never reaches the result.
+    """
+    if not acc.get("evidence"):
+        return None, None, "no evidence reference"
+    joint = acc.get("joint")
+    if joint is False:
+        if acc.get("client_share") not in (None, 1, "1"):
+            raise ParamError("client_share must be 1 or left out for an account that is not joint")
+        share = Decimal("1")
+    elif joint is True:
+        if acc.get("client_share") is None or acc.get("share_agent_confirmed") is not True:
+            return None, None, "joint account: the client's share is not confirmed by the agent"
+        share = D(acc["client_share"], "client_share")
+        if not 0 < share <= 1:
+            raise ParamError("client_share must be a fraction above 0 and up to 1, for example 0.5")
+    else:
+        return None, None, "not established whether the account is joint"
+    if acc.get("gross_interest") is None or acc.get("tfn_withheld") is None:
+        return None, None, "gross interest or TFN tax withheld not established"
+    gross = D(acc["gross_interest"], "gross_interest")
+    withheld = D(acc["tfn_withheld"], "tfn_withheld")
+    if gross < 0 or not 0 <= withheld <= gross:
+        raise ParamError("gross_interest cannot be negative, and tfn_withheld must be between 0 and gross_interest")
+    gross, withheld = gross * share, withheld * share
+    prefill = acc.get("prefill_client_amount")
+    if prefill is not None and acc.get("prefill_difference_resolved") is not True:
+        prefill = D(prefill, "prefill_client_amount")
+        if abs(prefill - gross) >= 1:
+            return None, None, f"evidence gives {money(gross)} but ATO pre-fill shows {money(prefill)}"
+    return gross, withheld, ""
+
+
+def bank_interest(block, p, blockers):
+    """Returns (total interest, TFN credit, formula, rounding, source)."""
+    zero = Decimal("0")
+    block = block or {}
+    if block.get("all_accounts_confirmed") is not True:
+        blockers.append("Bank interest: not confirmed that every account, or the absence of any, is accounted for")
+    accounts = block.get("accounts") or []
+    if not accounts:
+        return zero, zero, "no interest accounts supplied", "-", "case evidence"
+    rule = p.get("gross_interest_rounding")
+    if not rule:
+        raise ParamError("Rates file has no gross_interest_rounding block, needed when there is bank interest")
+    src = check_source(rule, "gross interest rounding")
+    total, credit, parts = zero, zero, []
+    for i, acc in enumerate(accounts, 1):
+        name = acc.get("description") or f"account {i}"
+        gross, withheld, why = share_interest(acc)
+        if gross is None:
+            blockers.append(f"Bank interest excluded, {name}: {why}")
+            continue
+        total += gross
+        credit += withheld
+        parts.append(f"{name} {money(gross)}")
+    total = rnd(total, rule.get("method"), "gross interest")
+    credit = rnd(credit, "half_up_cent", "TFN tax withheld")
+    return total, credit, "client's share: " + (" + ".join(parts) or "none usable"), rule["method"], src["url"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--params", required=True)
@@ -161,6 +225,11 @@ def main():
         gross = D(c.get("gross_salary_wages"), "gross_salary_wages")
         lines.append(("Gross taxable salary/wages", "From final income statement", gross, "as stated", "case evidence"))
 
+        # 1a. Bank interest (client's share, before any TFN tax withheld)
+        interest, tfn_credit, formula, method, src_i = bank_interest(c.get("interest"), p, blockers)
+        lines.append(("Gross bank interest", formula, interest, method, src_i))
+        income = gross + interest
+
         # 2. Deductions (agent-approved only)
         deds = c.get("approved_deductions", [])
         if deds is None:
@@ -174,16 +243,16 @@ def main():
                 blockers.append(f"Deduction lacks an evidence reference: {d.get('description')}")
             total_ded += D(d.get("amount"), f"deduction {d.get('description')}")
         lines.append(("Less: approved deductions", f"Sum of {len(deds)} item(s), approved only", total_ded, "none", "agent approval + evidence refs"))
-        if total_ded > gross:
+        if total_ded > income:
             blockers.append("Deductions exceed income: refer to the agent (loss/special rules outside v1)")
 
         # 3. Taxable income
         tir = p["taxable_income_rounding"]
         src_ti = check_source(tir, "taxable income rounding")
-        ti = rnd(gross - total_ded, tir.get("method"), "taxable income")
+        ti = rnd(income - total_ded, tir.get("method"), "taxable income")
         if ti < 0:
             ti = Decimal("0")
-        lines.append(("Taxable income", "gross - deductions", ti, tir["method"], src_ti["url"]))
+        lines.append(("Taxable income", "salary/wages + interest - deductions", ti, tir["method"], src_ti["url"]))
 
         # 4. Income tax on resident brackets (marginal)
         rb = p["resident_brackets"]
@@ -277,6 +346,7 @@ def main():
         sys.exit(2)
 
     complete = not blockers
+    credits = payg + tfn_credit
     liability = net_tax + levy + (mls or Decimal("0"))
     result = {
         "case_reference": c.get("case_reference"),
@@ -288,9 +358,10 @@ def main():
         ],
         "subtotal_tax_after_lito_plus_medicare": str(liability),
         "payg_withheld": str(payg),
+        "tfn_withheld_credit": str(tfn_credit),
         "blockers": blockers,
         "total_estimated_liability": str(liability) if complete else None,
-        "estimated_refund_or_payable": str(payg - liability) if complete else None,
+        "estimated_refund_or_payable": str(credits - liability) if complete else None,
     }
 
     if args.json:
@@ -305,8 +376,10 @@ def main():
         print(f"| {l['line']} | {l['formula']} | {r} | {l['rounding']} | {l['source']} |")
     print(f"\nSubtotal (tax after LITO + Medicare levy + any surcharge calculated): {money(liability)}")
     print(f"PAYG withheld: {money(payg)}")
+    if tfn_credit:
+        print(f"TFN tax withheld from interest (client's share): {money(tfn_credit)}")
     if complete:
-        diff = payg - liability
+        diff = credits - liability
         label = "Estimated refund" if diff >= 0 else "Estimated amount payable"
         print(f"Total estimated liability: {money(liability)}")
         print(f"{label}: {money(abs(diff))}")

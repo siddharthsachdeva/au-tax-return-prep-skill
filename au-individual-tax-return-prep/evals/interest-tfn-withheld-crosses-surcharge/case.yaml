@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: interest-tfn-withheld-crosses-surcharge
+expected_outcome: |
+  Two sole accounts. Gross interest 1,312.45 + 428.90 = 1,741.35, so 1,741; the second account shows only a net credit of 227.90 after 201.00 TFN tax. Taxable income 101,541 crosses the 101,000 surcharge threshold. Tax 21,250.30, levy 2,030.82, surcharge 1,015.41, liability 24,296.53. Credits 22,900 PAYG + 201.00 TFN. Estimated 1,195.53 payable.
+context:
+  scaffold_script: place-files.sh

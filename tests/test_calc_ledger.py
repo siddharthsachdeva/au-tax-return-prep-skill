@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "au-individual-tax-return-prep"
 SCRIPT = SKILL / "scripts" / "calc_ledger.py"
 FIXTURE_RATES = SKILL / "evals" / "in-scope-single-job-2024-25" / "files" / "practice-rates" / "2024-25.json"
-DRAFT_RATES = SKILL / "practice-rates" / "2024-25.json"
+FIXTURE_RATES_2026 = SKILL / "evals" / "interest-tfn-withheld-crosses-surcharge" / "files" / "practice-rates" / "2025-26.json"
+DRAFT_RATES = [SKILL / "practice-rates" / f"{year}.json" for year in ("2024-25", "2025-26")]
 TEMPLATE = SKILL / "assets" / "year_parameters_template.json"
 
 RESOLVED_OTHERS = {
@@ -54,6 +55,7 @@ def base_case(**overrides):
              "evidence": "03_Deductions/receipt.md", "agent_approved": True}
         ],
         "payg_withheld": "10500.00",
+        "interest": {"all_accounts_confirmed": True, "accounts": []},
         "medicare": dict(MEDICARE),
         "other_components": dict(RESOLVED_OTHERS),
     }
@@ -172,8 +174,10 @@ class TestArithmetic(LedgerTestCase):
 
 
 class TestRatesFileGate(LedgerTestCase):
-    def test_shipped_draft_rates_file_is_refused(self):
-        self.stopped(DRAFT_RATES, base_case(), "not signed off")
+    def test_shipped_draft_rates_files_are_refused(self):
+        for path in DRAFT_RATES:
+            with self.subTest(path=path.name):
+                self.stopped(path, base_case(), "not signed off")
 
     def test_blank_template_is_refused(self):
         self.stopped(TEMPLATE, base_case(), "Missing income_year")
@@ -354,6 +358,106 @@ class TestMedicare(LedgerTestCase):
         rates = base_rates()
         rates["medicare_levy_surcharge"]["single_tiers"].reverse()
         self.stopped(rates, base_case(), "ascending order")
+
+
+
+def account(**facts):
+    return {"description": "Saver", "evidence": "05/statement.md", "joint": False,
+            "gross_interest": "1000.00", "tfn_withheld": "0.00", **facts}
+
+
+class TestBankInterest(LedgerTestCase):
+    """2025-26 fictional fixture. Expected figures are worked by hand."""
+
+    def interest(self, *accounts, gross="60000", confirmed=True, payg="0.00", rates=None):
+        case = simple_case(gross, payg=payg, income_year="2025-26",
+                           interest={"all_accounts_confirmed": confirmed, "accounts": list(accounts)})
+        return self.ok(rates or json.loads(FIXTURE_RATES_2026.read_text()), case)
+
+    def assert_excluded(self, data, text):
+        self.assertEqual(self.line(data, "Gross bank interest"), "0")
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_eval_case_with_tfn_tax_crosses_the_surcharge_threshold(self):
+        data = self.interest(account(gross_interest="1312.45"), account(gross_interest="428.90", tfn_withheld="201.00"),
+                             gross="99800", payg="22900.00")
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Gross bank interest"), "1741")
+        self.assertEqual(self.line(data, "Taxable income"), "101541")
+        self.assertEqual(self.line(data, "Income tax"), "21250.30")
+        self.assertEqual(self.line(data, "Medicare levy surcharge"), "1015.41")
+        self.assertEqual(data["total_estimated_liability"], "24296.53")
+        self.assertEqual(data["tfn_withheld_credit"], "201.00")
+        self.assertEqual(data["estimated_refund_or_payable"], "-1195.53")
+
+    def test_cents_are_dropped_from_the_total_not_each_account(self):
+        data = self.interest(account(gross_interest="10.60"), account(gross_interest="10.60"))
+        self.assertEqual(self.line(data, "Gross bank interest"), "21")
+
+    def test_joint_share_applies_to_interest_and_tax_withheld(self):
+        data = self.interest(account(joint=True, client_share="0.25", share_agent_confirmed=True, tfn_withheld="470.00"))
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Gross bank interest"), "250")
+        self.assertEqual(data["tfn_withheld_credit"], "117.50")
+
+    def test_joint_share_must_be_given_and_confirmed(self):
+        for facts in ({}, {"client_share": "0.5"}, {"share_agent_confirmed": True}):
+            with self.subTest(facts=facts):
+                self.assert_excluded(self.interest(account(joint=True, **facts)), "not confirmed by the agent")
+
+    def test_unknown_account_facts_block(self):
+        for key, text in (("joint", "whether the account is joint"), ("gross_interest", "not established"),
+                          ("tfn_withheld", "not established"), ("evidence", "no evidence reference")):
+            with self.subTest(key=key):
+                self.assert_excluded(self.interest(account(**{key: None})), text)
+
+    def test_prefill_difference_blocks_until_resolved(self):
+        self.assert_excluded(self.interest(account(prefill_client_amount="1001.00")), "pre-fill shows 1,001.00")
+        data = self.interest(account(prefill_client_amount="1001.00", prefill_difference_resolved=True))
+        self.assertEqual(data["blockers"], [])
+
+    def test_prefill_difference_under_a_dollar_is_accepted(self):
+        self.assertEqual(self.interest(account(prefill_client_amount="1000.99"))["blockers"], [])
+
+    def test_prefill_is_compared_with_the_clients_share(self):
+        data = self.interest(account(joint=True, client_share="0.5", share_agent_confirmed=True, prefill_client_amount="500"))
+        self.assertEqual(data["blockers"], [])
+
+    def test_unconfirmed_account_list_blocks_but_keeps_known_interest(self):
+        data = self.interest(account(), confirmed=None)
+        self.assertEqual(self.line(data, "Gross bank interest"), "1000")
+        self.assertIsNone(data["estimated_refund_or_payable"])
+
+    def test_missing_interest_block_withholds_the_result(self):
+        case = base_case()
+        del case["interest"]
+        data = self.ok(base_rates(), case)
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any("Bank interest" in b for b in data["blockers"]))
+
+    def test_deductions_are_compared_with_total_income(self):
+        case = simple_case("1000", income_year="2025-26", interest={"all_accounts_confirmed": True, "accounts": [account()]},
+                           approved_deductions=[{"description": "x", "amount": "1500", "evidence": "x", "agent_approved": True}])
+        data = self.ok(json.loads(FIXTURE_RATES_2026.read_text()), case)
+        self.assertEqual(data["blockers"], [])
+        self.assertEqual(self.line(data, "Taxable income"), "500")
+
+    def test_bad_interest_inputs_are_refused(self):
+        rates = json.loads(FIXTURE_RATES_2026.read_text())
+        for facts in ({"gross_interest": "-1"}, {"tfn_withheld": "1000.01"}, {"client_share": "0.5"},
+                      {"joint": True, "client_share": "50", "share_agent_confirmed": True}):
+            with self.subTest(facts=facts):
+                case = simple_case("60000", income_year="2025-26",
+                                   interest={"all_accounts_confirmed": True, "accounts": [account(**facts)]})
+                self.stopped(rates, case, "STOPPED")
+
+    def test_rounding_rule_is_needed_only_when_there_is_interest(self):
+        rates = json.loads(FIXTURE_RATES_2026.read_text())
+        del rates["gross_interest_rounding"]
+        self.assertEqual(self.interest(rates=rates)["blockers"], [])
+        case = simple_case("60000", income_year="2025-26", interest={"all_accounts_confirmed": True, "accounts": [account()]})
+        self.stopped(rates, case, "no gross_interest_rounding block")
 
 
 if __name__ == "__main__":
