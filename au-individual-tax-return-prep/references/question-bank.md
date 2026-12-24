@@ -30,11 +30,26 @@ D. Write my own answer: ______
 *(Adjust the options to the plausible years. Never assume the year from today's date.)*
 
 **Scope: other income**
-Q: Apart from the one salary/wage job, did the client have any other income that year?
+Q: Apart from salary or wages, did the client have any other income that year?
 A. No, nothing else, and no bank interest
 B. Only interest from Australian bank accounts
 C. Yes, another income source
 D. Not sure
+E. Write my own answer: ______
+
+**Employers** (a missed job is a common error)
+Q: Who did the client work for during the year, including casual, short-term and finished jobs?
+A. Only the employers whose income statements are supplied
+B. There was another employer (please send its final income statement)
+C. Not sure
+D. Write my own answer: ______
+
+**Two statements from the same employer**
+Q: [Payer] has two income statements (file A: $X; file B: $Y). How do they relate?
+A. They are separate jobs or payroll records, and both count
+B. File A replaces file B
+C. File B replaces file A
+D. Not sure. I'll check with the employer.
 E. Write my own answer: ______
 
 **Residency and tax-free threshold** (agent determination)

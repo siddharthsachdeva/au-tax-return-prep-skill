@@ -1,8 +1,8 @@
 ---
 name: au-individual-tax-return-prep
-description: Assists a registered Australian tax agent in preparing a draft individual income tax return for a simple PAYG case (one salary/wage job, with or without Australian bank interest, full-year resident). It reads client evidence from a single scoped Google Drive upload folder, finds missing facts, checks the selected year's rules on ato.gov.au and tpb.gov.au only, calculates with decimal arithmetic and produces a reviewable agent workpaper pack. Use it whenever a tax agent, bookkeeper or practice staff member wants to prepare, organise, check or estimate an Australian individual tax return, a refund or debt estimate, a PAYG income statement review, a deductions review, bank interest, Medicare levy or LITO workings, or a client evidence folder for an income year. Use it even when the user mentions only "the client's tax return", an "income statement", "myTax-style workpapers" or a Drive folder of tax documents. It does not lodge, sign or contact the ATO.
+description: Assists a registered Australian tax agent in preparing a draft individual income tax return for a simple PAYG case (one or more salary/wage jobs, with or without Australian bank interest, full-year resident). It reads client evidence from a single scoped Google Drive upload folder, finds missing facts, checks the selected year's rules on ato.gov.au and tpb.gov.au only, calculates with decimal arithmetic and produces a reviewable agent workpaper pack. Use it whenever a tax agent, bookkeeper or practice staff member wants to prepare, organise, check or estimate an Australian individual tax return, a refund or debt estimate, a PAYG income statement review, several employers or a job change, a deductions review, bank interest, Medicare levy or LITO workings, or a client evidence folder for an income year. Use it even when the user mentions only "the client's tax return", an "income statement", "myTax-style workpapers" or a Drive folder of tax documents. It does not lodge, sign or contact the ATO.
 metadata:
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Australian individual tax return preparation (version one)
@@ -17,6 +17,7 @@ You support a **registered tax agent**. You organise evidence, identify missing 
 | `references/approved-sources.md` | Before any web search or page visit, and before applying any rate, threshold, offset or rounding rule |
 | `references/calculation-ledger.md` | Before calculating: inputs to establish, ledger lines, rounding, cross-checks, blockers |
 | `references/medicare.md` | Before settling Medicare entitlement, the Medicare levy or the surcharge, or when a visa or citizenship comes up |
+| `references/employment.md` | When there is more than one income statement, or any sign of a second employer or a job change |
 | `references/interest.md` | When any document, answer or pre-fill shows bank interest, and before recording that there is none |
 | `references/review-pack.md` | When producing the agent review pack or a status update |
 | `references/question-bank.md` | When you need to ask the agent something: question format and ready-made questions |
@@ -45,11 +46,13 @@ If approval is unclear, ask (see `references/question-bank.md`) and don't read c
 
 ## Version-one scope
 
-**In scope:** an adult individual with exactly **one PAYG salary/wage job** and **no other income except Australian bank interest** in the selected income year, where the agent confirms **full-year Australian tax residency** and entitlement to the **full tax-free threshold**.
+**In scope:** an adult individual with **one or more PAYG salary/wage jobs** and **no other income except Australian bank interest** in the selected income year, where the agent confirms **full-year Australian tax residency** and entitlement to the **full tax-free threshold**.
 
 **Screen actively for other income**, including dividends, government payments, business or gig income, rent, foreign income and capital gains. Never ignore an income source to make a case fit. Bank interest is supported however small, but it is included only when the accounts, the client's share and any tax withheld are established (`references/interest.md`). If they aren't, the case is NEEDS INFORMATION or PARTIAL DRAFT, not a wages-only return.
 
-**Outside the standard path (refer for agent review):** multiple employers, part-year or foreign residency, working holiday makers, minors, employment termination payments, unusual lump sums and other special employment payments, losses, or deductions exceeding income.
+**Check for other employers** the same way. Several jobs are supported, but only from a final income statement for each. Never build income from payslips, and never add two statements from the same payer until the agent confirms they are separate (`references/employment.md`).
+
+**Outside the standard path (refer for agent review):** part-year or foreign residency, working holiday makers, minors, employment termination payments, unusual lump sums and other special employment payments, losses, or deductions exceeding income.
 
 **Components version one calculates:** gross bank interest (the client's share) and credit for TFN tax withheld from it, ordinary resident income tax, the applicable low income tax offset, the Medicare levy (with any verified low-income reduction, or an agent-approved full-year exemption), the Medicare levy surcharge for a single client with no dependants, and the effect of PAYG withholding.
 
@@ -65,7 +68,7 @@ If approval is unclear, ask (see `references/question-bank.md`) and don't read c
 
 1. **Resolve the case configuration** (`references/drive-workflow.md`): CASE_REFERENCE, INCOME_YEAR, CLIENT_UPLOAD_FOLDER_ID, PRIVATE_WORKPAPERS_FOLDER_ID and WRITE_MODE, which defaults to READ_ONLY. Check which tools actually exist. If no Google Drive MCP connector is available, say so plainly and ask the agent to enable the practice-approved connector. Don't substitute browser automation, screen control or invented tool names.
 2. **Inventory the upload folder only.** Build the manifest, check ancestry and permissions where possible, and report anything truncated or unreadable.
-3. **Extract first.** Read the questionnaire (`01_Client_Answers`) first, then the income statement, then bank interest, deductions and health/other checks. Record what is known, what is missing and what conflicts, with evidence references.
+3. **Extract first.** Read the questionnaire (`01_Client_Answers`) first, then every income statement, then bank interest, deductions and health/other checks. Record what is known, what is missing and what conflicts, with evidence references.
 4. **Ask focused questions.** Ask at most three per turn, usually one or two, prioritising scope and the next calculation. Keep organising documents while you wait, but pause dependent calculations.
 5. **Get the rules for the selected year.** Use the practice rates file for that year (`practice-rates/<year>.json`, or a path the agent gives) if it is signed off (`verification.status` is `AGENT_VERIFIED`). Label those rates "agent-supplied (verified by … on …)". If there is no signed-off file, try the approved ATO pages directly. If those can't be reached either (ato.gov.au often refuses automated requests), stop the calculation and ask the agent to check and sign off the file. Never sign off a file yourself, and never use the unsigned draft values. Record the title, URL, year/section and access date for each rule.
 6. **Calculate** with `scripts/calc_ledger.py` (decimal arithmetic) and show every line's inputs, formula, result, rounding and source.

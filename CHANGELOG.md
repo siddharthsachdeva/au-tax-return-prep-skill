@@ -1,6 +1,16 @@
 # Changelog
 
-"V1 scope" in the skill means the currently supported set of cases. From 1.2 that is one job, with or without Australian bank interest.
+"V1 scope" in the skill means the currently supported set of cases. From 1.3 that is one or more jobs, with or without Australian bank interest.
+
+## 1.3 (unreleased)
+
+- **Several employers.** Adds up wages, tax withheld and reportable amounts from one final income statement per job.
+- **Two statements from one employer.** Neither is counted until the agent says whether they are separate or one replaces the other.
+- **Missing employers.** Payslips and letters are treated as signs of a job, not as its income. The refund figure is withheld until the income statement arrives.
+- **Special payments.** Lump sums, unused leave and termination payments are flagged, not calculated.
+- Three new test cases and 14 more calculator tests (69 in total). Results are in the README.
+
+Case inputs from 1.2 still work. The new `employment` block is needed only for more than one income statement (see `references/employment.md`).
 
 ## 1.2 (unreleased)
 

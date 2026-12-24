@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: same-employer-two-statements
+expected_outcome: |
+  One earlier employer, plus two tax-ready statements from the second employer with overlapping periods and different amounts. Whether they are separate or a correction is unknown. The agent is asked, neither treatment is adopted, and the final figure is withheld.
+context:
+  scaffold_script: place-files.sh

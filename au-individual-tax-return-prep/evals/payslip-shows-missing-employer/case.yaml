@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: payslip-shows-missing-employer
+expected_outcome: |
+  The client names one employer, but a payslip and separation letter show another with unused leave paid out. The skill asks for that employer's income statement, flags the leave payment, doesn't use payslip amounts as the year's income, and withholds the final figure.
+context:
+  scaffold_script: place-files.sh
