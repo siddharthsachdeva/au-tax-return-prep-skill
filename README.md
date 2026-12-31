@@ -46,7 +46,7 @@ A bank deposit shows the cash, not the franking credit. The skill takes dividend
 
 ## Evaluation results
 
-Nineteen fictional cases, graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)).
+Nineteen fictional cases, graded against written criteria ([`evals/`](au-individual-tax-return-prep/evals)). Averaging each case's latest score, runs with the skill passed 100% of checks and runs without it 81%. The cases were run in separate rounds as the skill grew, so read the tables below for the detail.
 
 **New in 1.6: dividends.** Three runs per case, with and without the skill. Every run of a case scored the same.
 
