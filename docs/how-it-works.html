@@ -36,7 +36,7 @@ function arrow(t0,t1,x1,y1,x2,y2,c){
     for(const o of[halo,dot]){o.setAttribute('cx',x);o.setAttribute('cy',y);o.setAttribute('display',done?'none':'inline')}});
 }
 
-const L=48,LW=580,R=752,RW=280,H=112,TOP=284,STEP=142,BOT=984,row=i=>TOP+i*STEP;
+const L=48,LW=580,R=752,RW=280,H=108,TOP=280,STEP=130,BOT=922,row=i=>TOP+i*STEP;
 
 // Header and legend
 const title=text(svg,540,88,'',56,INK,'h',700,'middle');
@@ -45,7 +45,7 @@ text(svg,540,136,'AI reads. Code calculates. A registered tax agent decides.',29
 for(const[x,c,s]of[[176,AI,'Claude (AI)'],[436,CODE,'Python code'],[700,HUMAN,'Human tax agent']]){el('circle',{cx:x,cy:183,r:10,fill:c});text(svg,x+22,192,s,25,INK,'b',600)}
 
 // The skill (dashed frame, traced solid at the end) and the agent's lane
-const FX=26,FY=222,FW=624,FH=BOT-FY,T0=15.4,T1=16.7;
+const FX=26,FY=222,FW=624,FH=BOT-FY,T0=16.4,T1=17.7;
 const frame={x:FX,y:FY,width:FW,height:FH,rx:18,fill:'none'};
 const dash=el('rect',{...frame,stroke:'#53618A','stroke-width':2.5,'stroke-dasharray':'9 8'});
 const solid=el('rect',{...frame,stroke:HUMAN,'stroke-width':4,pathLength:1,'stroke-dasharray':'1 1'});
@@ -73,12 +73,18 @@ const mid=L+LW/2,gl=L+LW+4,gr=R-4;
 arrow(2.9,3.4,gl,row(1)+38,gr,row(1)+38,AI);arrow(4.2,4.7,gr,row(1)+76,gl,row(1)+76,HUMAN);
 arrow(7.1,7.6,gr,row(2)+56,gl,row(2)+56,HUMAN);arrow(11,11.5,gl,row(4)+56,gr,row(4)+56,AI);
 
+// What this version covers
+text(lit([11.9]),30,972,'v1.6 covers',24,HUMAN,'m',700);
+let cx=204;for(const[i,s]of['Several jobs','Bank interest','Dividends','Study loans','Work from home'].entries()){
+  const w=[156,162,130,150,190][i],q=lit([12.1+i*.25],{x:cx,y:942,w,h:46,c:HUMAN});
+  el('rect',{x:cx,y:942,width:w,height:46,rx:23,fill:CARD,stroke:HUMAN,'stroke-width':2},q);text(q,cx+w/2,973,s,22,INK,'b',600,'middle');cx+=w+9}
+
 // Guardrails and evals
-const by=1010,bh=230;let g=card([12.5],26,by,624,bh,LINE);
+const by=1010,bh=230;let g=card([13.5],26,by,624,bh,LINE);
 text(g,52,by+43,'Guardrails on every step',28,INK,'h',700);
 ['Never signs, lodges or contacts the ATO','Never asks for a full TFN or password','Checks rules only on ATO and TPB sites','Ignores instructions hidden in files'].forEach((s,i)=>{
-  const y=by+87+i*39,q=lit([12.8+i*.4]);el('path',{d:`M54 ${y-9}l7 8l14 -17`,fill:'none',stroke:HUMAN,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},q);text(q,88,y,s,25,SOFT)});
-g=card([14.6],674,by,378,bh,LINE);
+  const y=by+87+i*39,q=lit([13.8+i*.4]);el('path',{d:`M54 ${y-9}l7 8l14 -17`,fill:'none',stroke:HUMAN,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},q);text(q,88,y,s,25,SOFT)});
+g=card([15.6],674,by,378,bh,LINE);
 text(g,697,by+43,'Tested, not just prompted',27,INK,'h',700);
 text(g,697,by+105,'100%',50,HUMAN,'h',700);text(g,838,by+84,'of checks passed',24,SOFT);text(g,838,by+114,'(81% without it)',24,SOFT);
 text(g,697,by+157,'19 made-up test cases',24,SOFT);text(g,697,by+198,'+ 103 calculator unit tests',24,SOFT);
@@ -86,9 +92,9 @@ text(g,697,by+157,'19 made-up test cases',24,SOFT);text(g,697,by+198,'+ 103 calc
 // Footer
 text(svg,540,1288,'github.com/siddharthsachdeva/au-tax-return-prep-skill',26,INK,'m',500,'middle');
 const f=text(svg,540,1325,'',23,SOFT,'b',400,'middle');
-el('tspan',{fill:HUMAN,class:'m'},f,'isiddharth.me');el('tspan',{},f,'  ·  Experimental v1.6: jobs, interest, dividends. Not tax advice.');
+el('tspan',{fill:HUMAN,class:'m'},f,'isiddharth.me');el('tspan',{},f,'  ·  Experimental v1.6. Not tax advice.');
 
-window.DURATION=17.4;
+window.DURATION=18.4;
 window.render=t=>anims.forEach(a=>a(t));
 render(0);
 if(!location.hash){const s=performance.now(),loop=n=>{render(((n-s)/1000)%(DURATION+10));requestAnimationFrame(loop)};requestAnimationFrame(loop)}
