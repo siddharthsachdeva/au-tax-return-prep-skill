@@ -247,5 +247,17 @@
       "section": "2024-25",
       "accessed": null
     }
+  },
+  "dividends": {
+    "_note": "TO CHECK: confirm that unfranked, franked and franking credit totals are shown without cents (label_rounding). ATO search summaries disagree on whether franking credits of exactly 5,000 are exempt from the holding period rule, so the script asks at 5,000. company_tax_rate is only an upper limit check on franking credits.",
+    "label_rounding": "floor_dollar",
+    "company_tax_rate": "0.30",
+    "small_shareholder_limit": "5000",
+    "source": {
+      "title": "TO CHECK: 11 Dividends 2025",
+      "url": "https://www.ato.gov.au/forms-and-instructions/individual-tax-return-2025-instructions/income-questions-1-12-individual-tax-return-2025/11-dividends-2025",
+      "section": "2024-25, labels S, T, U and V",
+      "accessed": null
+    }
   }
 }

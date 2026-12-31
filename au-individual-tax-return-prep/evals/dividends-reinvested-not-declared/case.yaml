@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dividends-reinvested-not-declared
+expected_outcome: |
+  The client says there were no dividends because they were reinvested. The statement shows a franked dividend of 980.00 with a credit of 420.00. Both are income. Taxable income 73,400; tax 12,808.00, levy 1,468.00. Credits: PAYG 14,100.00 and franking 420.00. Estimated refund 244.00. The agent is told that the client's answer doesn't match.
+context:
+  scaffold_script: place-files.sh

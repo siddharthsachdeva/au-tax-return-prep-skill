@@ -133,5 +133,17 @@
       "section": null,
       "accessed": null
     }
+  },
+  "dividends": {
+    "_note": "company_tax_rate is only an upper limit check on franking credits. small_shareholder_limit is the franking credit total at which the holding period rule must be confirmed.",
+    "label_rounding": null,
+    "company_tax_rate": null,
+    "small_shareholder_limit": null,
+    "source": {
+      "title": null,
+      "url": null,
+      "section": null,
+      "accessed": null
+    }
   }
 }

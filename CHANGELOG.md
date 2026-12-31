@@ -1,6 +1,17 @@
 # Changelog
 
-"V1 scope" in the skill means the currently supported set of cases. From 1.5 that is one or more jobs, with or without Australian bank interest, a study loan or a fixed-rate working-from-home claim.
+"V1 scope" in the skill means the currently supported set of cases. From 1.6 that is one or more jobs, with or without Australian bank interest, dividends from Australian companies, a study loan or a fixed-rate working-from-home claim.
+
+## 1.6 (unreleased)
+
+- **Dividends from Australian companies.** The client's share of franked and unfranked amounts is added to income, using dividend statements only.
+- **Franking credits.** Added to income, then taken off the bill, with any excess refunded. Credits of $5,000 or more need the agent to confirm the holding rule.
+- **Reinvested dividends.** Counted as income. A dividend belongs to the year it was paid.
+- **Missing statements.** No credit is worked out from a bank deposit, and the refund figure is withheld.
+- Three new test cases and 10 more calculator tests (103 in total). Results are in the README.
+- Draft dividend rules for 2024-25 and 2025-26. They are unsigned: an agent must check them.
+
+**Changed inputs.** Case inputs must now say whether there are dividends (see `references/dividends.md`). Without that, the refund figure is withheld.
 
 ## 1.5 (unreleased)
 

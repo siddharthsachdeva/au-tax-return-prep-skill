@@ -6,9 +6,10 @@ Pause dependent calculations until each input is either established or explicitl
 
 1. **Income year**, and whether it has finished. A year still in progress produces a labelled **projection**, not a completed return.
 2. The **agent's determinations**: full-year tax residency, full tax-free threshold entitlement, and relevant age information. Never infer residency from citizenship, visa or address.
-3. **Scope confirmation**: every employer accounted for, and no other income except Australian bank interest.
+3. **Scope confirmation**: every employer accounted for, and no other income except Australian bank interest and dividends.
 4. From the **final income statement or PAYG payment summary**: gross taxable salary/wages and PAYG tax withheld. Check the document's year, its final/corrected status and, where applicable, its "tax ready" status.
    - **Bank interest** (`references/interest.md`): every account, the client's share, and any TFN tax withheld.
+   - **Dividends** (`references/dividends.md`): every holding, a statement for each payment, and the franking credits.
 5. **Separate fields** for allowances, reportable fringe benefits, reportable employer super contributions and unusual payments. Identify each one; don't add them blindly to gross wages. Keep ordinary employer super separate from taxable salary.
 6. **Deductions**: agent-approved itemised deductions with evidence references and a total, or an explicit agent confirmation of none. Ask about work/private-use apportionment and reimbursements where relevant. For working from home, see `references/working-from-home.md`.
 7. **Medicare and related facts** (`references/medicare.md`): entitlement or exemption, spouse/dependants, days without hospital cover, reportable fringe benefits and super, and study loans (`references/study-loans.md`), as needed to settle every applicable component. A simple case doesn't make these irrelevant.
@@ -25,9 +26,10 @@ For each line, show the **inputs, formula, result, rounding applied and source/e
 |---|---|---|
 | 1 | Gross taxable salary/wages | From the final statement for each employer, each with an evidence reference |
 | 1a | Gross bank interest | The client's share of each account, before TFN tax withheld, with an evidence reference |
+| 1b | Dividends and franking credits | The client's share: unfranked, franked and franking credits, each on its own line |
 | 2 | Less: approved deductions total | Line items reconciled to the total, agent-approved only |
 | 2a | Less: working-from-home deduction | Fixed-rate method, recorded hours and agent-approved only |
-| 3 | Taxable income | Salary/wages + interest - deductions. Apply the verified rounding rule for taxable income |
+| 3 | Taxable income | Salary/wages + interest + dividends + franking credits - deductions. Apply the verified rounding rule for taxable income |
 | 4 | Income tax on taxable income | The verified year's resident brackets |
 | 5 | Less: low income tax offset | Within its verified limits and treatment (for example, it can't reduce tax below nil or be refundable, if that is what the year's rules say) |
 | 6 | Medicare levy | Verified rate plus any verified low-income reduction or shade-in. Don't apply a flat percentage automatically. |
@@ -35,7 +37,7 @@ For each line, show the **inputs, formula, result, rounding applied and source/e
 | 6b | Study loan repayment | Set by repayment income, using the selected year's method |
 | 7 | Other required components | Each one marked *calculated*, *verified not applicable*, or *unresolved / outside v1* |
 | 8 | Total estimated liability | **Only** when every required component is resolved |
-| 9 | Less: PAYG withholding and TFN tax withheld from interest | Shown separately. No double counting |
+| 9 | Less: PAYG withholding, TFN tax withheld from interest or dividends, and franking credits | Shown separately. No double counting |
 | 10 | Estimated refund (or amount payable) | **Only** if the case is complete enough |
 
 If any material component is unresolved, show the verified lines and the blocker, and **don't** present a final net refund or debt figure. Leave out line 9 and any tax subtotal: see "When the result is withheld" in `references/review-pack.md`.
@@ -64,6 +66,7 @@ python3 scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_
   "approved_deductions": [{"description": "Union fees", "amount": "450.00", "evidence": "fileId / page 1", "agent_approved": true}],
   "payg_withheld": "11000.00",
   "interest": {"all_accounts_confirmed": true, "accounts": []},
+  "dividends": {"all_holdings_confirmed": true, "dividends": []},
   "medicare": {
     "spouse_or_dependants": false,
     "levy_exemption": "none",
@@ -82,6 +85,7 @@ python3 scripts/calc_ledger.py --params practice-rates/2024-25.json --case case_
 - Any `other_components` value other than `verified_not_applicable` or `calculated` blocks the final net figure.
 - **`employment`** replaces `gross_salary_wages` and `payg_withheld` when there is more than one income statement: see `references/employment.md`.
 - **`interest`** covers bank interest: each field is explained in `references/interest.md`. A missing block withholds the final figure, because blank is not "none".
+- **`dividends`** covers shares in Australian companies: see `references/dividends.md`. A missing block withholds the final figure.
 - **`working_from_home`** covers a fixed-rate claim: see `references/working-from-home.md`. Leave it out only when there is no such claim.
 - **`study_loan`** covers HELP and similar loans: see `references/study-loans.md`. A missing block withholds the final figure.
 - **`medicare`** settles both the levy and the surcharge. Each field is explained in `references/medicare.md`. Use `null` for anything not established: a missing block or fact blocks the final figure whenever it could change the answer. Don't repeat these items under `other_components`.
