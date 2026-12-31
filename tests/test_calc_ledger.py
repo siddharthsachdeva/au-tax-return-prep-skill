@@ -57,6 +57,7 @@ def base_case(**overrides):
         ],
         "payg_withheld": "10500.00",
         "interest": {"all_accounts_confirmed": True, "accounts": []},
+        "dividends": {"all_holdings_confirmed": True, "dividends": []},
         "medicare": dict(MEDICARE),
         "other_components": dict(RESOLVED_OTHERS),
     }
@@ -753,6 +754,101 @@ class TestWorkingFromHome(LedgerTestCase):
                 rule = json.loads(path.read_text())["working_from_home"]
                 rule["source"]["accessed"] = "2026-12-24"
                 self.assertEqual(self.line(self.run_claim(rule=rule), self.LINE), "638.75")
+
+
+def dividend(**facts):
+    return {"description": "Company A", "evidence": "06/a.md", "australian_company": True, "paid_in_year": True, "joint": False,
+            "unfranked": "0.00", "franked": "700.00", "franking_credit": "300.00", "tfn_withheld": "0.00", **facts}
+
+
+class TestDividends(LedgerTestCase):
+    """Rules block is fictional. Expected figures are worked by hand."""
+
+    @staticmethod
+    def rates():
+        rates = json.loads(FIXTURE_RATES_2026.read_text())
+        rates["dividends"] = {"label_rounding": "floor_dollar", "company_tax_rate": "0.30", "small_shareholder_limit": "5000",
+                              "source": {"title": "t", "url": "https://www.ato.gov.au/x", "section": "s", "accessed": "2026-12-24"}}
+        return rates
+
+    def case(self, *items, gross="68000", payg="13000.00", confirmed=True, **block):
+        return simple_case(gross, payg=payg, income_year="2025-26",
+                           dividends={"all_holdings_confirmed": confirmed, "dividends": list(items), **block})
+
+    def assert_excluded(self, data, text):
+        self.assertEqual(self.line(data, "Taxable income"), "68000")
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertTrue(any(text in b for b in data["blockers"]), data["blockers"])
+
+    def test_franking_credit_is_income_and_a_credit(self):
+        data = self.ok(self.rates(), self.case(
+            dividend(franked="1400.00", franking_credit="600.00"),
+            dividend(unfranked="250.00", tfn_withheld="117.50")))
+        self.assertEqual(data["blockers"], [])
+        # 68,000 + 250 + 2,100 + 900
+        self.assertEqual(self.line(data, "Taxable income"), "71250")
+        # 12,163.00 tax + 1,425.00 levy
+        self.assertEqual(data["total_estimated_liability"], "13588.00")
+        self.assertEqual(data["franking_credit"], "900")
+        self.assertEqual(data["tfn_withheld_credit"], "117.50")
+        self.assertEqual(data["estimated_refund_or_payable"], "429.50")
+
+    def test_excess_franking_credits_are_refunded(self):
+        data = self.ok(self.rates(), self.case(dividend(), gross="10000", payg="0.00"))
+        self.assertEqual(data["total_estimated_liability"], "0.00")
+        self.assertEqual(data["estimated_refund_or_payable"], "300.00")
+
+    def test_franking_credit_counts_towards_the_surcharge_threshold(self):
+        # 100,200 + 700 is under 101,000; the 300 credit takes it over.
+        data = self.ok(self.rates(), self.case(dividend(), gross="100200"))
+        self.assertEqual(self.line(data, "Medicare levy surcharge"), "1012.00")
+
+    def test_joint_share_applies_to_every_amount(self):
+        data = self.ok(self.rates(), self.case(dividend(
+            joint=True, client_share="0.25", share_agent_confirmed=True, unfranked="400.00", tfn_withheld="188.00")))
+        self.assertEqual(self.line(data, "Taxable income"), "68350")
+        self.assertEqual((data["franking_credit"], data["tfn_withheld_credit"]), ("75", "47.00"))
+
+    def test_missing_facts_exclude_the_dividend_and_block(self):
+        for facts, text in (({"franking_credit": None}, "franking_credit not established"), ({"evidence": None}, "no evidence"),
+                            ({"paid_in_year": None}, "payment date"), ({"australian_company": None}, "Australian company"),
+                            ({"joint": None}, "whether the shareholding is joint"), ({"joint": True, "client_share": "0.5"}, "not confirmed by the agent")):
+            with self.subTest(facts=facts):
+                self.assert_excluded(self.ok(self.rates(), self.case(dividend(**facts))), text)
+
+    def test_impossible_franking_credit_is_excluded(self):
+        self.assert_excluded(self.ok(self.rates(), self.case(dividend(franking_credit="300.02"))), "more than the franked amount allows")
+
+    def test_prefill_difference_blocks_until_resolved(self):
+        self.assert_excluded(self.ok(self.rates(), self.case(dividend(prefill_client_total="1001.00"))), "pre-fill shows 1,001.00")
+        for facts in ({"prefill_client_total": "1000.99"}, {"prefill_client_total": "1001", "prefill_difference_resolved": True}):
+            self.assertEqual(self.ok(self.rates(), self.case(dividend(**facts)))["blockers"], [])
+
+    def test_holding_rule_must_be_confirmed_at_the_limit(self):
+        under = dividend(franked="11666.00", franking_credit="4999.00")
+        at_limit = dividend(franked="11667.00", franking_credit="5000.00")
+        self.assertEqual(self.ok(self.rates(), self.case(under))["blockers"], [])
+        data = self.ok(self.rates(), self.case(at_limit))
+        self.assertIsNone(data["estimated_refund_or_payable"])
+        self.assertIn("holding period rule", data["blockers"][0])
+        self.assertEqual(self.ok(self.rates(), self.case(at_limit, holding_rules_agent_confirmed=True))["blockers"], [])
+
+    def test_missing_block_or_unconfirmed_list_withholds_the_result(self):
+        case = self.case()
+        del case["dividends"]
+        for c in (case, self.case(dividend(), confirmed=None)):
+            data = self.ok(self.rates(), c)
+            self.assertIsNone(data["estimated_refund_or_payable"])
+            self.assertTrue(any("every shareholding" in b for b in data["blockers"]))
+
+    def test_bad_inputs_and_missing_rules_are_refused(self):
+        for facts in ({"franked": "-1"}, {"tfn_withheld": "1.00"}, {"client_share": "0.5"}):
+            with self.subTest(facts=facts):
+                self.stopped(self.rates(), self.case(dividend(**facts)), "STOPPED")
+        rates = self.rates()
+        del rates["dividends"]
+        self.stopped(rates, self.case(dividend()), "no dividends block")
+        self.assertEqual(self.ok(rates, self.case())["blockers"], [])
 
 
 if __name__ == "__main__":

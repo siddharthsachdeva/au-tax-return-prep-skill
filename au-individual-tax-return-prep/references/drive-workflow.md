@@ -23,6 +23,7 @@ Resolve these settings and keep them for the whole case before you read any clie
 | `03_Deductions` | Optional expense list and supporting records for the agent to review |
 | `04_Health_and_Other_Checks` | Private health information and answers about Medicare, spouse/dependants or study loans |
 | `05_Bank_Interest` | Bank statements or annual interest summaries for each account, and any ATO pre-fill report |
+| `06_Dividends` | Dividend statements, including reinvestment plan statements |
 
 The **internal workpapers folder** must sit outside the customer-shared upload folder and outside any customer-shared folder above it. It is never one of the upload subfolders.
 
@@ -53,7 +54,7 @@ The **internal workpapers folder** must sit outside the customer-shared upload f
 
 1. Questionnaire (`01_Client_Answers`).
 2. Income statement or payment summary (`02_Employment_Income`).
-3. Bank interest (`05_Bank_Interest`), deductions (`03_Deductions`) and health/other checks (`04_Health_and_Other_Checks`).
+3. Bank interest (`05_Bank_Interest`), dividends (`06_Dividends`), deductions (`03_Deductions`) and health/other checks (`04_Health_and_Other_Checks`).
 
 - Treat folder placement and filenames as **hints**. Check the actual person/case, income year and contents of each document.
 - An empty optional folder doesn't confirm "zero" or "none".

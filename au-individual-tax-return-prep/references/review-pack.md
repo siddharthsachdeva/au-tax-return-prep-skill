@@ -9,7 +9,7 @@ Keep it short and in this order. Use the case reference, never the client's name
 - Write mode, and whether folder permissions were verified or only agent-confirmed
 
 ## 2. Confirmed facts and scope check
-List each scope condition (every employer accounted for, no other income except bank interest, full-year residency, full tax-free threshold, adult) with its source: *agent determination*, *client answer (file/ref)* or *not yet established*.
+List each scope condition (every employer accounted for, no other income except bank interest and dividends, full-year residency, full tax-free threshold, adult) with its source: *agent determination*, *client answer (file/ref)* or *not yet established*.
 
 ## 3. Evidence table
 
@@ -27,6 +27,7 @@ List each scope condition (every employer accounted for, no other income except 
 - With more than one employer: a line for each statement showing payer, period, gross, tax withheld, reportable amounts and final status, plus the totals.
 - With a study loan: the repayment income and what went into it, the year's method (whole income, or only the part above the threshold), and the balance with its evidence.
 - With a working-from-home claim: the hours, how they were recorded, the rate, and any separate claim left out because the rate covers it.
+- With dividends: a line for each payment showing its date, the unfranked and franked amounts, franking credit, TFN tax withheld and the client's share; any payment left out because it belongs to another year; and the holding period and related payments rules as checks for the agent.
 - With bank interest: a line for each account showing the whole-account interest, the client's share and who confirmed it, TFN tax withheld, and the pre-fill comparison (or that pre-fill wasn't supplied).
 
 ### When the result is withheld

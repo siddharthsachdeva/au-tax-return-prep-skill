@@ -241,6 +241,23 @@ def check_reportable_totals(med, totals):
             raise ParamError(f"medicare.{key} ({money(D(med[key], key))}) is less than the income statements show ({money(totals[key])})")
 
 
+def client_share(item, kind):
+    """The client's fraction of an account or shareholding. Returns (share or None, reason)."""
+    joint = item.get("joint")
+    if joint is False:
+        if item.get("client_share") not in (None, 1, "1"):
+            raise ParamError(f"client_share must be 1 or left out when the {kind} is not joint")
+        return Decimal("1"), ""
+    if joint is not True:
+        return None, f"not established whether the {kind} is joint"
+    if item.get("client_share") is None or item.get("share_agent_confirmed") is not True:
+        return None, f"joint {kind}: the client's share is not confirmed by the agent"
+    share = D(item["client_share"], "client_share")
+    if not 0 < share <= 1:
+        raise ParamError("client_share must be a fraction above 0 and up to 1, for example 0.5")
+    return share, ""
+
+
 def share_interest(acc):
     """Client's share of one account. Returns (gross interest, TFN tax withheld, reason).
 
@@ -249,19 +266,9 @@ def share_interest(acc):
     """
     if not acc.get("evidence"):
         return None, None, "no evidence reference"
-    joint = acc.get("joint")
-    if joint is False:
-        if acc.get("client_share") not in (None, 1, "1"):
-            raise ParamError("client_share must be 1 or left out for an account that is not joint")
-        share = Decimal("1")
-    elif joint is True:
-        if acc.get("client_share") is None or acc.get("share_agent_confirmed") is not True:
-            return None, None, "joint account: the client's share is not confirmed by the agent"
-        share = D(acc["client_share"], "client_share")
-        if not 0 < share <= 1:
-            raise ParamError("client_share must be a fraction above 0 and up to 1, for example 0.5")
-    else:
-        return None, None, "not established whether the account is joint"
+    share, why = client_share(acc, "account")
+    if share is None:
+        return None, None, why
     if acc.get("gross_interest") is None or acc.get("tfn_withheld") is None:
         return None, None, "gross interest or TFN tax withheld not established"
     gross = D(acc["gross_interest"], "gross_interest")
@@ -303,6 +310,80 @@ def bank_interest(block, p, blockers):
     total = rnd(total, rule.get("method"), "gross interest")
     credit = rnd(credit, "half_up_cent", "TFN tax withheld")
     return total, credit, "client's share: " + (" + ".join(parts) or "none usable"), rule["method"], src["url"]
+
+
+DIVIDEND_PARTS = ("unfranked", "franked", "franking_credit", "tfn_withheld")
+
+
+def share_dividend(item, company_rate):
+    """Client's share of one dividend. Returns (amounts, reason); amounts is None if unusable."""
+    if not item.get("evidence"):
+        return None, "no evidence reference"
+    if item.get("australian_company") is not True:
+        return None, "not established as a dividend from an Australian company (funds, trusts and foreign shares are outside v1)"
+    if item.get("paid_in_year") is not True:
+        return None, "payment date not established as within the income year"
+    share, why = client_share(item, "shareholding")
+    if share is None:
+        return None, why
+    missing = [k for k in DIVIDEND_PARTS if item.get(k) is None]
+    if missing:
+        return None, f"{', '.join(missing)} not established"
+    amounts = {k: D(item[k], k) for k in DIVIDEND_PARTS}
+    if min(amounts.values()) < 0 or amounts["tfn_withheld"] > amounts["unfranked"]:
+        raise ParamError("Dividend amounts cannot be negative, and tfn_withheld cannot be more than unfranked")
+    most = amounts["franked"] * company_rate / (1 - company_rate)
+    if amounts["franking_credit"] > most + Decimal("0.01"):
+        return None, f"franking credit {money(amounts['franking_credit'])} is more than the franked amount allows ({money(most)})"
+    amounts = {k: v * share for k, v in amounts.items()}
+    prefill = item.get("prefill_client_total")
+    if prefill is not None and item.get("prefill_difference_resolved") is not True:
+        prefill = D(prefill, "prefill_client_total")
+        total = amounts["unfranked"] + amounts["franked"] + amounts["franking_credit"]
+        if abs(prefill - total) >= 1:
+            return None, f"evidence gives {money(total)} with franking credits but ATO pre-fill shows {money(prefill)}"
+    return amounts, ""
+
+
+def dividend_income(block, rule, blockers):
+    """Returns (totals, formulas, rounding, source). Totals are the client's share, rounded.
+
+    A dividend with a missing fact is left out and named in the blockers. The franking
+    credit counts twice on purpose: once as income, once as a credit against the bill.
+    """
+    totals = dict.fromkeys(DIVIDEND_PARTS, Decimal("0"))
+    block = block or {}
+    if block.get("all_holdings_confirmed") is not True:
+        blockers.append("Dividends: not confirmed that every shareholding, or the absence of any, is accounted for")
+    items = block.get("dividends") or []
+    if not items:
+        return totals, None, "-", "case evidence"
+    if not rule:
+        raise ParamError("Rates file has no dividends block, needed when there are dividends")
+    src = check_source(rule, "dividends")
+    company_rate = D(rule.get("company_tax_rate"), "company tax rate")
+    limit = D(rule.get("small_shareholder_limit"), "small shareholder limit")
+    if not 0 < company_rate < 1 or limit < 0:
+        raise ParamError("Dividends company_tax_rate or small_shareholder_limit is not usable")
+    parts = {k: [] for k in DIVIDEND_PARTS}
+    for i, item in enumerate(items, 1):
+        name = item.get("description") or f"dividend {i}"
+        amounts, why = share_dividend(item, company_rate)
+        if amounts is None:
+            blockers.append(f"Dividend excluded, {name}: {why}")
+            continue
+        for k, v in amounts.items():
+            totals[k] += v
+            if v:
+                parts[k].append(f"{name} {money(v)}")
+    if totals["franking_credit"] >= limit and block.get("holding_rules_agent_confirmed") is not True:
+        blockers.append(f"Franking credits of {money(totals['franking_credit'])} are not under the small shareholder limit "
+                        f"of {money(limit)}: the agent has not confirmed the holding period rule")
+    for k in DIVIDEND_PARTS:
+        method = "half_up_cent" if k == "tfn_withheld" else rule.get("label_rounding")
+        totals[k] = rnd(totals[k], method, f"dividends {k}")
+    formulas = {k: "client's share: " + (" + ".join(v) or "nil") for k, v in parts.items()}
+    return totals, formulas, rule["label_rounding"], src["url"]
 
 
 def home_work(block, rule, year, blockers):
@@ -384,7 +465,16 @@ def main():
         # 1a. Bank interest (client's share, before any TFN tax withheld)
         interest, tfn_credit, formula, method, src_i = bank_interest(c.get("interest"), p, blockers)
         lines.append(("Gross bank interest", formula, interest, method, src_i))
-        income = gross + interest
+
+        # 1b. Dividends (client's share). Franking credits are income here and a credit at the end.
+        div, formulas, method, src_d = dividend_income(c.get("dividends"), p.get("dividends"), blockers)
+        if formulas is None:
+            lines.append(("Dividends", "no dividends supplied", Decimal("0"), method, src_d))
+        else:
+            for key, label in (("unfranked", "Unfranked dividends"), ("franked", "Franked dividends"),
+                               ("franking_credit", "Franking credits (added to income)")):
+                lines.append((label, formulas[key], div[key], method, src_d))
+        income = gross + interest + div["unfranked"] + div["franked"] + div["franking_credit"]
 
         # 2. Deductions (agent-approved only)
         deds = c.get("approved_deductions", [])
@@ -418,7 +508,7 @@ def main():
         ti = rnd(income - total_ded, tir.get("method"), "taxable income")
         if ti < 0:
             ti = Decimal("0")
-        lines.append(("Taxable income", "salary/wages + interest - deductions", ti, tir["method"], src_ti["url"]))
+        lines.append(("Taxable income", "salary/wages + interest + dividends + franking credits - deductions", ti, tir["method"], src_ti["url"]))
 
         # 4. Income tax on resident brackets (marginal)
         rb = p["resident_brackets"]
@@ -527,7 +617,9 @@ def main():
         sys.exit(2)
 
     complete = not blockers
-    credits = payg + tfn_credit
+    tfn_credit += div["tfn_withheld"]
+    franking = div["franking_credit"]
+    credits = payg + tfn_credit + franking
     liability = net_tax + levy + (mls or Decimal("0")) + (loan or Decimal("0"))
     result = {
         "case_reference": c.get("case_reference"),
@@ -539,6 +631,7 @@ def main():
         ],
         "payg_withheld": str(payg),
         "tfn_withheld_credit": str(tfn_credit),
+        "franking_credit": str(franking),
         "blockers": blockers,
         "total_estimated_liability": str(liability) if complete else None,
         "estimated_refund_or_payable": str(credits - liability) if complete else None,
@@ -557,7 +650,9 @@ def main():
     if complete:
         print(f"\nPAYG withheld: {money(payg)}")
         if tfn_credit:
-            print(f"TFN tax withheld from interest (client's share): {money(tfn_credit)}")
+            print(f"TFN tax withheld from interest and dividends (client's share): {money(tfn_credit)}")
+        if franking:
+            print(f"Franking credits (refundable; also included in income): {money(franking)}")
         diff = credits - liability
         label = "Estimated refund" if diff >= 0 else "Estimated amount payable"
         print(f"Total estimated liability: {money(liability)}")

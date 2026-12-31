@@ -21,7 +21,7 @@ Fees or other costs of earning interest are deductions, so they need the agent's
 
 ## Still outside scope: flag it
 
-Foreign interest, dividends, managed funds or trusts, bonds and notes, interest from lending money to someone, accounts held for a child or for another person, and any dispute over who owns the money.
+Foreign interest, managed funds or trusts, bonds and notes, interest from lending money to someone, accounts held for a child or for another person, and any dispute over who owns the money.
 
 ## The `interest` block in case_inputs.json
 

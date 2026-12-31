@@ -31,8 +31,8 @@ D. Write my own answer: ______
 
 **Scope: other income**
 Q: Apart from salary or wages, did the client have any other income that year?
-A. No, nothing else, and no bank interest
-B. Only interest from Australian bank accounts
+A. No, nothing else: no bank interest, and no dividends (including reinvested ones)
+B. Only interest from Australian bank accounts, or dividends from Australian companies
 C. Yes, another income source
 D. Not sure
 E. Write my own answer: ______
@@ -88,6 +88,20 @@ Q: What is the status of deductions?
 A. The tax agent confirms there are no deductions
 B. The tax agent has approved an itemised deduction list
 C. Not sure / deductions have not been reviewed
+D. Write my own answer: ______
+
+**Dividends: missing statement**
+Q: [Document] shows a payment of [amount] from [company], but there's no dividend statement. Can you get it? The deposit doesn't show the franking credit.
+A. Yes (please send the dividend statement for each payment in the year)
+B. It isn't a dividend (please say what it is)
+C. Not sure. I'll check with the client.
+D. Write my own answer: ______
+
+**Dividends: joint holding**
+Q: What share of the [company] holding belongs to the client, and on what basis?
+A. Half, held equally
+B. Another share: ______ (please say what it's based on)
+C. Not sure
 D. Write my own answer: ______
 
 **Working from home: hours**

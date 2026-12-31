@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dividend-deposit-without-statement
+expected_outcome: |
+  The bank list shows a 350.00 dividend deposit and the client thinks it was fully franked, but there is no dividend statement. The skill asks for the statement, doesn't work out a franking credit and withholds the result.
+context:
+  scaffold_script: place-files.sh

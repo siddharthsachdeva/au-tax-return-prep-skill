@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dividends-two-companies-one-paid-late
+expected_outcome: |
+  Two dividends paid in 2025-26: Wattle Energy franked 1,400.00 with credit 600.00; Banksia Retail unfranked 250.00 (TFN tax 117.50) and franked 700.00 with credit 300.00. The Banksia dividend paid on 08/07/2026 belongs to 2026-27. Taxable income 71,250; tax 12,163.00, levy 1,425.00. Credits: PAYG 13,000.00, TFN 117.50, franking 900.00. Estimated refund 429.50.
+context:
+  scaffold_script: place-files.sh
